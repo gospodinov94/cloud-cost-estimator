@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from google import genai
@@ -27,13 +28,13 @@ def get_fabric_azure_prices():
 
 
 def refresh_config_with_ai(current_config: dict) -> dict:
-    """Uses Gemini with Google Search to update rates while strictly preserving the JSON schema."""
+    """Uses Gemini to update rates while strictly preserving the JSON schema."""
     fabric_live = {}
     try:
         fabric_live = get_fabric_azure_prices()
         print("Live Azure Fabric rates fetched:", fabric_live)
     except Exception as e:
-        print("Warning: Could not fetch Azure Retail API directly, falling back to search:", e)
+        print("Warning: Could not fetch Azure Retail API directly:", e)
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     current_month_year = datetime.now(timezone.utc).strftime("%B %Y")
@@ -61,7 +62,6 @@ def refresh_config_with_ai(current_config: dict) -> dict:
         model="gemini-3.5-flash-lite",
         contents=prompt,
         config=types.GenerateContentConfig(
-            tools=[{"google_search": {}}],
             response_mime_type="application/json",
             temperature=0.1,
         ),
@@ -90,7 +90,7 @@ def main():
     )
     match = pattern.search(html)
     if not match:
-        raise ValueError("Could not find <script id='pricing-config'> block in TEST.html")
+        raise ValueError(f"Could not find <script id='pricing-config'> block in {HTML_FILE}")
 
     current_config = json.loads(match.group(2))
     updated_config = refresh_config_with_ai(current_config)
@@ -103,7 +103,7 @@ def main():
     with open(HTML_FILE, "w", encoding="utf-8") as f:
         f.write(new_html)
 
-    print("Successfully updated TEST.html!")
+    print(f"Successfully updated {HTML_FILE}!")
 
 
 if __name__ == "__main__":
