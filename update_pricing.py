@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from google import genai
 from google.genai import types
 
-HTML_FILE = "TEST.html"
+HTML_FILE = "index.html"
 
 
 def get_fabric_azure_prices():
