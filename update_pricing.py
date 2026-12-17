@@ -38,11 +38,11 @@ def refresh_config_with_ai(current_config: dict) -> dict:
         print("Warning: Could not fetch Azure Retail API directly:", e)
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    current_month_year = datetime.now(timezone.utc).strftime("%B %Y")
+    current_timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     prompt = f"""
     You are updating the pricing configuration JSON for a Cloud Data Platform Cost Estimator (US East standard enterprise rates).
-    Current date: {current_month_year}.
+    Current UTC timestamp: {current_timestamp}.
     Live Azure Retail API rates fetched for Microsoft Fabric (hourly Pay-As-You-Go): {json.dumps(fabric_live)}
 
     Verify the current official US East list rates for:
@@ -52,7 +52,7 @@ def refresh_config_with_ai(current_config: dict) -> dict:
 
     Rules:
     - Return ONLY valid JSON matching the exact schema of the input JSON below.
-    - Update meta.lastUpdated to "{current_month_year}".
+    - Update meta.lastUpdated to "{current_timestamp}".
     - Keep all IDs, structure, and keys identical so the frontend does not break.
 
     Current JSON:
