@@ -11,11 +11,10 @@ HTML_FILE = "index.html"
 
 def get_fabric_azure_prices():
     """Fetches official US East Pay-As-You-Go rates for Fabric F8, F16, and F64 from Azure Retail Prices API."""
-    url = (
-        "https://prices.azure.com/api/retail/prices?"
-        "$filter=serviceName eq 'Microsoft Fabric' and armRegionName eq 'eastus' "
-        "and priceType eq 'Consumption'"
+    query = urllib.parse.quote(
+        "serviceName eq 'Microsoft Fabric' and armRegionName eq 'eastus' and priceType eq 'Consumption'"
     )
+    url = f"https://prices.azure.com/api/retail/prices?$filter={query}"
     req = urllib.request.urlopen(url, timeout=15)
     data = json.loads(req.read().decode("utf-8"))
 
@@ -59,7 +58,7 @@ def refresh_config_with_ai(current_config: dict) -> dict:
     """
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
         config=types.GenerateContentConfig(
             tools=[{"google_search": {}}],
