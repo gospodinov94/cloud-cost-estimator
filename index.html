@@ -212,7 +212,7 @@
        AI-EDITABLE PRICING & QUESTIONS DATA BLOCK
        ===================================================================== -->
   <script id="pricing-config" type="application/json">
-  {
+    {
     "meta": {
       "title": "Cloud Data Platform Cost Estimator",
       "subtitle": "Interactive monthly & annual TCO comparison for client discovery",
@@ -223,29 +223,71 @@
     },
     "questions": {
       "sizes": [
-        { "id": "small",  "label": "Small (Departmental / Dev & Test)" },
-        { "id": "medium", "label": "Medium (Production BI & Daily ETL)" },
-        { "id": "large",  "label": "Large (High-Concurrency / Heavy Spark & ML)" }
+        {
+          "id": "small",
+          "label": "Small (Departmental / Dev & Test)"
+        },
+        {
+          "id": "medium",
+          "label": "Medium (Production BI & Daily ETL)"
+        },
+        {
+          "id": "large",
+          "label": "Large (High-Concurrency / Heavy Spark & ML)"
+        }
       ],
       "workloads": [
-        { "id": "bi",     "label": "BI & SQL Data Warehousing",   "dbMult": 0.90, "sfMult": 0.95, "fbMult": 1.00 },
-        { "id": "etl",    "label": "Mixed ETL & Analytics",       "dbMult": 1.00, "sfMult": 1.05, "fbMult": 1.00 },
-        { "id": "ai_ml",  "label": "Data Science, Streaming & AI","dbMult": 1.05, "sfMult": 1.25, "fbMult": 1.15 }
+        {
+          "id": "bi",
+          "label": "BI & SQL Data Warehousing",
+          "dbMult": 0.9,
+          "sfMult": 0.95,
+          "fbMult": 1.0
+        },
+        {
+          "id": "etl",
+          "label": "Mixed ETL & Analytics",
+          "dbMult": 1.0,
+          "sfMult": 1.05,
+          "fbMult": 1.0
+        },
+        {
+          "id": "ai_ml",
+          "label": "Data Science, Streaming & AI",
+          "dbMult": 1.05,
+          "sfMult": 1.25,
+          "fbMult": 1.15
+        }
       ],
       "commitments": [
-        { "id": "payg",     "label": "Pay-As-You-Go (Flexible / On-Demand)" },
-        { "id": "reserved", "label": "1-Year Reserved Capacity Commitment" }
+        {
+          "id": "payg",
+          "label": "Pay-As-You-Go (Flexible / On-Demand)"
+        },
+        {
+          "id": "reserved",
+          "label": "1-Year Reserved Capacity Commitment"
+        }
       ]
     },
     "vendors": {
       "databricks": {
         "name": "Databricks",
         "storagePerTB": 23,
-        "reservedDiscount": 0.80,
+        "reservedDiscount": 0.8,
         "tiers": {
-          "small":  { "sku": "Jobs / SQL Serverless (Small)",  "hourlyCompute": 1.90 },
-          "medium": { "sku": "All-Purpose / SQL Pro (Medium)", "hourlyCompute": 4.75 },
-          "large":  { "sku": "Multi-Node Photon Cluster (Large)", "hourlyCompute": 11.50 }
+          "small": {
+            "sku": "Jobs / SQL Serverless (Small)",
+            "hourlyCompute": 1.9
+          },
+          "medium": {
+            "sku": "All-Purpose / SQL Pro (Medium)",
+            "hourlyCompute": 4.75
+          },
+          "large": {
+            "sku": "Multi-Node Photon Cluster (Large)",
+            "hourlyCompute": 11.5
+          }
         }
       },
       "snowflake": {
@@ -253,9 +295,18 @@
         "storagePerTB": 23,
         "reservedDiscount": 0.85,
         "tiers": {
-          "small":  { "sku": "Small Warehouse (2 Credits/hr @ $3)", "hourlyCompute": 6.00 },
-          "medium": { "sku": "Medium Warehouse (4 Credits/hr @ $3)", "hourlyCompute": 12.00 },
-          "large":  { "sku": "Large Warehouse (8 Credits/hr @ $3)", "hourlyCompute": 24.00 }
+          "small": {
+            "sku": "Small Warehouse (2 Credits/hr @ $3)",
+            "hourlyCompute": 6.0
+          },
+          "medium": {
+            "sku": "Medium Warehouse (4 Credits/hr @ $3)",
+            "hourlyCompute": 12.0
+          },
+          "large": {
+            "sku": "Large Warehouse (8 Credits/hr @ $3)",
+            "hourlyCompute": 24.0
+          }
         }
       },
       "fabric": {
@@ -263,9 +314,18 @@
         "storagePerTB": 23,
         "reservedDiscount": 0.59,
         "tiers": {
-          "small":  { "sku": "F8 Capacity (8 CUs)",   "hourlyCompute": 1.44 },
-          "medium": { "sku": "F16 Capacity (16 CUs)", "hourlyCompute": 2.88 },
-          "large":  { "sku": "F64 Capacity (64 CUs)", "hourlyCompute": 11.52 }
+          "small": {
+            "sku": "F8 Capacity (8 CUs)",
+            "hourlyCompute": 1.44
+          },
+          "medium": {
+            "sku": "F16 Capacity (16 CUs)",
+            "hourlyCompute": 2.88
+          },
+          "large": {
+            "sku": "F64 Capacity (64 CUs)",
+            "hourlyCompute": 11.52
+          }
         }
       }
     }
