@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -58,14 +59,37 @@ def refresh_config_with_ai(current_config: dict) -> dict:
     {json.dumps(current_config, indent=2)}
     """
 
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0.1,
-        ),
-    )
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    response = None
+    last_error = None
+
+    for model_name in models_to_try:
+        for attempt in range(3):
+            try:
+                print(f"Trying {model_name} (attempt {attempt + 1}/3)...")
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.1,
+                    ),
+                )
+                break
+            except Exception as e:
+                last_error = e
+                print(f"Error with {model_name} on attempt {attempt + 1}: {e}")
+                if "503" in str(e) or "UNAVAILABLE" in str(e) or "429" in str(e):
+                    wait_seconds = 5 * (attempt + 1)
+                    print(f"Retrying in {wait_seconds} seconds...")
+                    time.sleep(wait_seconds)
+                else:
+                    break
+        if response is not None:
+            break
+
+    if response is None:
+        raise last_error
 
     updated = json.loads(response.text)
 
