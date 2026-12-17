@@ -212,11 +212,11 @@
        AI-EDITABLE PRICING & QUESTIONS DATA BLOCK
        ===================================================================== -->
   <script id="pricing-config" type="application/json">
-        {
+  {
     "meta": {
       "title": "Cloud Data Platform Cost Estimator",
       "subtitle": "Interactive monthly & annual TCO comparison for client discovery",
-      "lastUpdated": "December 2026",
+      "lastUpdated": "2026-12-17T08:38:00Z",
       "regionLabel": "US East / Standard Enterprise Rates",
       "currencySymbol": "$",
       "workingDaysPerMonth": 22
@@ -402,10 +402,25 @@
 
     const CONFIG = JSON.parse(document.getElementById("pricing-config").textContent);
 
+    function formatLastUpdated(raw) {
+      if (!raw) return "Unknown";
+      const parsed = new Date(raw);
+      if (!Number.isNaN(parsed.getTime()) && raw.includes("T")) {
+        return parsed.toLocaleString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+      return raw;
+    }
+
     function init() {
       document.getElementById("appTitle").textContent = CONFIG.meta.title;
       document.getElementById("appSubtitle").textContent = CONFIG.meta.subtitle;
-      document.getElementById("lastUpdatedBadge").textContent = `Rates: ${CONFIG.meta.lastUpdated}`;
+      document.getElementById("lastUpdatedBadge").textContent = `Rates: ${formatLastUpdated(CONFIG.meta.lastUpdated)}`;
       document.getElementById("disclaimerFooter").textContent =
         `*Directional estimates in ${CONFIG.meta.currencySymbol} (${CONFIG.meta.regionLabel}) assuming ${CONFIG.meta.workingDaysPerMonth} active business days/month. Actual spend depends on auto-suspend settings, data egress, and negotiated enterprise agreements.`;
 
