@@ -89,7 +89,7 @@ def run_analysis(payload: dict) -> dict:
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     prompt = build_prompt(payload)
 
-    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    models_to_try = ["gemini-3.5-flash-lite"]
     response = None
     last_error = None
 
