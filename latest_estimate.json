@@ -1,135 +1,133 @@
 {
-  "requestId": "est_1797866753984",
-  "generatedAt": "2026-12-21T15:29:29.522792Z",
-  "summary": "Implementation of an end-to-end modern data and analytics platform spanning 6–15 source systems into a Medallion Lakehouse architecture, serving Tableau BI reporting for up to 100 users, and integrating a targeted GenAI Text-to-SQL / Tabular RAG assistant for internal structured data exploration across two deployment environments.",
+  "requestId": "est_1797867607400",
+  "generatedAt": "2026-12-21T15:47:04.082814Z",
+  "summary": "Implementation of an end-to-end modern data platform and enterprise BI solution on Microsoft Azure to ingest 6–15 diverse data sources with hourly intra-day refresh. The engagement establishes a standard Medallion architecture (Bronze/Silver/Gold) handling 10–50 TB with robust Row-Level Security and centralized Power BI reporting for 26–100 business users.",
   "estimateRange": {
-    "minMDs": 92,
-    "expectedMDs": 124,
-    "maxMDs": 168,
+    "minMDs": 115,
+    "expectedMDs": 155,
+    "maxMDs": 200,
     "confidence": "Medium",
-    "rationale": "Effort variance is primarily driven by the wide source count range (6 to 15 sources across ERP, CRM, and APIs) and the implementation complexity of NL-to-SQL semantic routing against tabular schemas."
+    "rationale": "Effort varies primarily based on the precise count and complexity of the 6–15 data sources (especially custom REST APIs and ERP entities), historical data migration volume (10–50 TB), and the exact number of Power BI dashboards required to supersede legacy SSRS/Excel reports."
   },
   "effortBreakdown": [
     {
-      "phase": "Architecture, Discovery & Foundation",
+      "phase": "Discovery, Architecture & Foundation",
       "activities": [
-        "Source system discovery & schema profiling",
-        "Target Medallion data architecture blueprint & security design",
-        "CI/CD infrastructure provisioning (DEV/PROD IaC via Terraform/Bicep)"
+        "Architecture design document and network/security topology",
+        "Infrastructure as Code (IaC) setup for DEV and PROD environments",
+        "Medallion storage layout, governance, and CI/CD deployment pipelines"
       ],
       "roles": [
-        "Lead Solutions Architect",
+        "Solutions Architect",
         "DevOps Engineer"
       ],
-      "minMDs": 14,
-      "expectedMDs": 18,
-      "maxMDs": 24
+      "minMDs": 15,
+      "expectedMDs": 20,
+      "maxMDs": 25
     },
     {
-      "phase": "Data Ingestion & Medallion Pipeline Engineering",
+      "phase": "Data Ingestion & Bronze Layer",
       "activities": [
-        "ELT pipeline development for 6–15 sources (ERP, CRM, REST APIs)",
-        "Raw/Bronze ingestion and Silver harmonization/cleansing",
-        "Gold dimensional modeling (Star Schema) and daily batch orchestration",
-        "Automated data quality checks and retention/time-travel configuration"
+        "Metadata-driven ingestion framework development",
+        "Source connectivity setup (ERP, CRM, SQL, REST APIs)",
+        "Hourly orchestration pipelines, CDC/incremental loading, and Bronze landing"
       ],
       "roles": [
-        "Senior Data Engineer",
+        "Lead Data Engineer",
         "Data Engineer"
       ],
-      "minMDs": 42,
-      "expectedMDs": 56,
-      "maxMDs": 76
+      "minMDs": 25,
+      "expectedMDs": 35,
+      "maxMDs": 45
     },
     {
-      "phase": "BI & Semantic Layer (Tableau Enablement)",
+      "phase": "Data Processing & Medallion Modeling (Silver & Gold)",
       "activities": [
-        "Gold layer semantic views and Tableau certified data sources",
-        "Core executive dashboard development and performance tuning",
-        "Data access controls and preparatory RLS framework design"
+        "Data cleaning, deduplication, schema enforcement, and Silver layer transformations",
+        "Dimensional modeling (Star Schema) and business logic curation for Gold layer",
+        "Data quality validation rules, monitoring, and error-handling framework"
       ],
       "roles": [
-        "BI Solution Architect",
-        "Tableau Developer"
-      ],
-      "minMDs": 14,
-      "expectedMDs": 20,
-      "maxMDs": 28
-    },
-    {
-      "phase": "GenAI Tabular Assistant / Text-to-SQL Development",
-      "activities": [
-        "Semantic catalog & metadata preparation for GenAI querying",
-        "Text-to-SQL / Hybrid RAG engine implementation with guardrails",
-        "Evaluation framework for query accuracy, schema hallucination, and testing",
-        "Internal chatbot API / user interface integration"
-      ],
-      "roles": [
-        "AI/ML Engineer",
-        "Data Engineer"
-      ],
-      "minMDs": 14,
-      "expectedMDs": 20,
-      "maxMDs": 26
-    },
-    {
-      "phase": "UAT, Hardening, Go-Live & Enablement",
-      "activities": [
-        "End-to-end integration testing and data reconciliation",
-        "User Acceptance Testing (UAT) coordination and bug fixes",
-        "Production cutover, runbook delivery, and admin/developer handover"
-      ],
-      "roles": [
-        "Lead Solutions Architect",
+        "Lead Data Engineer",
         "Data Engineer",
-        "Project Manager"
+        "Analytics Engineer"
       ],
-      "minMDs": 8,
-      "expectedMDs": 10,
-      "maxMDs": 14
+      "minMDs": 30,
+      "expectedMDs": 42,
+      "maxMDs": 55
+    },
+    {
+      "phase": "Semantic Layer & Power BI Modernization",
+      "activities": [
+        "Power BI semantic model design and DAX business metric engineering",
+        "Implementation of multi-dimensional Row-Level Security (department, region, role)",
+        "Design and build of core reporting dashboards replacing legacy SSRS/Excel reports"
+      ],
+      "roles": [
+        "BI Architect",
+        "Power BI Developer"
+      ],
+      "minMDs": 22,
+      "expectedMDs": 30,
+      "maxMDs": 40
+    },
+    {
+      "phase": "Testing, Cutover & Hypercare",
+      "activities": [
+        "End-to-end data reconciliation, load testing, and performance tuning",
+        "User Acceptance Testing (UAT) coordination and bug fixes",
+        "Production cutover, administrative handover, documentation, and 2-week hypercare"
+      ],
+      "roles": [
+        "Solutions Architect",
+        "Lead Data Engineer",
+        "QA / Test Engineer"
+      ],
+      "minMDs": 23,
+      "expectedMDs": 28,
+      "maxMDs": 35
     }
   ],
   "recommendedArchitecture": {
     "cloudPlatform": "Microsoft Azure",
-    "corePlatform": "Databricks on Azure / Snowflake on Azure",
-    "ingestion": "Azure Data Factory (or Fivetran for SaaS) + dbt Core",
-    "biLayer": "Tableau Server / Tableau Cloud connected to Gold Layer",
-    "aiLayer": "Azure OpenAI (GPT-4o) with LlamaIndex / LangChain Text-to-SQL and semantic schema indexing",
-    "rationale": "Azure provides seamless integration between managed Lakehouse architectures (Databricks/Snowflake), enterprise Tableau connectivity, and enterprise-grade Azure OpenAI endpoints with private networking and strict governance for internal data querying."
+    "corePlatform": "Microsoft Fabric / Azure Databricks",
+    "ingestion": "Azure Data Factory (Pipelines) & Eventhouse / REST Connectors",
+    "biLayer": "Power BI (Direct Lake / Import Semantic Models)",
+    "aiLayer": "N/A (Architecture is GenAI/ML-ready via Delta Lake integration)",
+    "rationale": "Given the existing footprint of Power BI and the requirement for a full Medallion architecture with hourly refresh across 10-50 TB, Azure Databricks or Microsoft Fabric provides native Delta Lake performance, Direct Lake Power BI integration, and seamless Active Directory-driven Row-Level Security."
   },
   "assumptions": [
-    "Source systems provide accessible connectivity (APIs, direct DB read replicas, or flat exports) without third-party vendor blockers.",
-    "Data refresh frequency remains daily batch; no sub-hourly or real-time streaming pipelines are required.",
-    "GenAI use case is strictly limited to structured/tabular SQL data; no unstructured document parsing or multimodal inputs are in scope.",
-    "The environment topology is constrained to two environments (DEV and PROD) as specified in discovery answers.",
-    "Client team provides timely access to ERP/CRM source SMEs for business logic definition."
+    "Source systems provide accessible extraction endpoints, credentials, and documentation without VPN bottlenecks.",
+    "A 2-environment release model (DEV and PROD) will be standardized, with pipeline parameterization for automated promotion.",
+    "Historical data migration for the initial 10-50 TB can be executed as a one-time staged batch load outside peak business hours.",
+    "SSRS/Excel replacement covers prioritized key reports (estimate assumes 6-8 core dashboard pages initially).",
+    "Departmental security mappings and AD/Entra ID groups are maintained and provided by the client's IT team."
   ],
   "risksAndDependencies": [
     {
       "severity": "High",
-      "item": "Broad source count variance (6 to 15 sources) including legacy ERP/REST endpoints",
-      "mitigation": "Conduct early source discovery sprint to lock down the exact number of integrations and prioritize them into waves."
+      "item": "API rate limiting and source concurrency constraints on ERP/CRM systems during hourly polling.",
+      "mitigation": "Design delta/watermark extraction mechanisms and negotiate dedicated API service limits or database read replicas."
     },
     {
       "severity": "Medium",
-      "item": "Text-to-SQL accuracy risks against complex enterprise data schemas",
-      "mitigation": "Constrain the GenAI assistant to a well-governed, documented Gold-layer dimensional model with enriched semantic dictionaries."
+      "item": "Environment definition mismatch between platformContext (3 environments) and discovery answer d5 (2 environments).",
+      "mitigation": "Clarify lifecycle policy in Phase 1; design modular IaC templates so a QA/UAT stage can be instantiated on demand."
     },
     {
       "severity": "Medium",
-      "item": "Uncertain Row-Level Security (RLS) requirements for BI and GenAI layers",
-      "mitigation": "Design database-level RBAC and views early to allow easy rollout of RLS if finalized during project development."
+      "item": "Complex RLS hierarchy causing semantic model performance degradation in Power BI.",
+      "mitigation": "Implement security dimension tables in the Gold layer using optimized bidirectional filter patterns or Direct Lake security mappings."
     }
   ],
   "missingInformation": [
-    "What is the exact breakdown and list of the 6–15 source systems (specifically ERP and CRM platforms)?",
-    "Is Tableau deployed on-premises (Tableau Server) or hosted (Tableau Cloud)?",
-    "Will the AI assistant be consumed directly through an enterprise platform (e.g., Slack, MS Teams, custom web portal)?",
-    "Are there specific data sovereignty, regional residency, or compliance standards (e.g., GDPR, HIPAA, SOC 2) to factor into architecture?"
+    "Exact inventory and API documentation for the 6–15 sources (specifically ERP and CRM vendors).",
+    "Current SSRS/Excel report inventory to confirm the exact number of dashboards requiring redesign.",
+    "Confirmation whether 2 environments (DEV, PROD) or 3 (DEV, QA, PROD) should be budgeted for infrastructure and CI/CD."
   ],
   "implementationRecommendations": [
-    "Use dbt on top of the Lakehouse engine to standardize Medallion transformations, automated testing, and semantic documentation required by the GenAI layer.",
-    "Standardize on a certified Gold data mart for both Tableau and the GenAI assistant to avoid logic divergence.",
-    "Implement an automated observability and cost-tracking framework across daily batch runs and Azure OpenAI API consumption."
+    "Adopt a metadata-driven ingestion framework to simplify onboarding additional data sources beyond the initial scope.",
+    "Leverage Delta Parquet tables with Z-Ordering/Liquid Clustering in the Gold layer to ensure sub-second report query responsiveness.",
+    "Establish clear semantic model governance and certified datasets in Power BI to prevent report sprawl and ensure single-source-of-truth KPIs."
   ]
 }
