@@ -1,37 +1,71 @@
 {
-  "generatedAt": "2026-12-21T13:48:32Z",
-  "summary": "This project entails designing and implementing a robust end-to-end Data & BI solution using a Medallion architecture (Bronze, Silver, Gold) processing 2 TB of daily refreshed SQL data. The delivery includes automated data pipelines, data modeling, secure Power BI reporting with Row-Level Security, and a structured deployment across DEV and PROD environments.",
+  "requestId": "est_1797866753984",
+  "generatedAt": "2026-12-21T15:29:29.522792Z",
+  "summary": "Implementation of an end-to-end modern data and analytics platform spanning 6–15 source systems into a Medallion Lakehouse architecture, serving Tableau BI reporting for up to 100 users, and integrating a targeted GenAI Text-to-SQL / Tabular RAG assistant for internal structured data exploration across two deployment environments.",
   "estimateRange": {
-    "minMDs": 32,
-    "expectedMDs": 45,
-    "maxMDs": 58,
-    "confidence": "High",
-    "rationale": "The requirements are well-defined with a single SQL source, moderate data volume (2 TB), standard Medallion architecture, and Power BI consumption for 15 users with RLS, allowing for a confident and predictable estimation."
+    "minMDs": 92,
+    "expectedMDs": 124,
+    "maxMDs": 168,
+    "confidence": "Medium",
+    "rationale": "Effort variance is primarily driven by the wide source count range (6 to 15 sources across ERP, CRM, and APIs) and the implementation complexity of NL-to-SQL semantic routing against tabular schemas."
   },
   "effortBreakdown": [
     {
-      "phase": "Discovery & Architecture",
+      "phase": "Architecture, Discovery & Foundation",
       "activities": [
-        "Requirements refinement and source system analysis",
-        "Target architecture design (Medallion layers and RLS strategy)"
+        "Source system discovery & schema profiling",
+        "Target Medallion data architecture blueprint & security design",
+        "CI/CD infrastructure provisioning (DEV/PROD IaC via Terraform/Bicep)"
       ],
       "roles": [
-        "Principal Solutions Architect",
-        "Data Engineer"
+        "Lead Solutions Architect",
+        "DevOps Engineer"
       ],
-      "minMDs": 4,
-      "expectedMDs": 6,
-      "maxMDs": 8
+      "minMDs": 14,
+      "expectedMDs": 18,
+      "maxMDs": 24
     },
     {
-      "phase": "Data Engineering & Pipeline Development",
+      "phase": "Data Ingestion & Medallion Pipeline Engineering",
       "activities": [
-        "Setup of DEV and PROD environments",
-        "Ingestion and transformation pipelines for Bronze, Silver, and Gold layers",
-        "Daily orchestration and data quality checks"
+        "ELT pipeline development for 6–15 sources (ERP, CRM, REST APIs)",
+        "Raw/Bronze ingestion and Silver harmonization/cleansing",
+        "Gold dimensional modeling (Star Schema) and daily batch orchestration",
+        "Automated data quality checks and retention/time-travel configuration"
       ],
       "roles": [
         "Senior Data Engineer",
+        "Data Engineer"
+      ],
+      "minMDs": 42,
+      "expectedMDs": 56,
+      "maxMDs": 76
+    },
+    {
+      "phase": "BI & Semantic Layer (Tableau Enablement)",
+      "activities": [
+        "Gold layer semantic views and Tableau certified data sources",
+        "Core executive dashboard development and performance tuning",
+        "Data access controls and preparatory RLS framework design"
+      ],
+      "roles": [
+        "BI Solution Architect",
+        "Tableau Developer"
+      ],
+      "minMDs": 14,
+      "expectedMDs": 20,
+      "maxMDs": 28
+    },
+    {
+      "phase": "GenAI Tabular Assistant / Text-to-SQL Development",
+      "activities": [
+        "Semantic catalog & metadata preparation for GenAI querying",
+        "Text-to-SQL / Hybrid RAG engine implementation with guardrails",
+        "Evaluation framework for query accuracy, schema hallucination, and testing",
+        "Internal chatbot API / user interface integration"
+      ],
+      "roles": [
+        "AI/ML Engineer",
         "Data Engineer"
       ],
       "minMDs": 14,
@@ -39,71 +73,63 @@
       "maxMDs": 26
     },
     {
-      "phase": "BI & Analytics Layer",
+      "phase": "UAT, Hardening, Go-Live & Enablement",
       "activities": [
-        "Semantic model development",
-        "Power BI report and dashboard creation",
-        "Row-Level Security (RLS) implementation and validation"
+        "End-to-end integration testing and data reconciliation",
+        "User Acceptance Testing (UAT) coordination and bug fixes",
+        "Production cutover, runbook delivery, and admin/developer handover"
       ],
       "roles": [
-        "BI Developer",
-        "Data Analyst"
+        "Lead Solutions Architect",
+        "Data Engineer",
+        "Project Manager"
       ],
       "minMDs": 8,
-      "expectedMDs": 12,
-      "maxMDs": 15
-    },
-    {
-      "phase": "Testing, Deployment & Handover",
-      "activities": [
-        "UAT execution and bug fixing",
-        "Deployment to PROD environment",
-        "Client training and documentation handover"
-      ],
-      "roles": [
-        "Project Manager",
-        "Solutions Architect",
-        "QA Engineer"
-      ],
-      "minMDs": 6,
-      "expectedMDs": 7,
-      "maxMDs": 9
+      "expectedMDs": 10,
+      "maxMDs": 14
     }
   ],
   "recommendedArchitecture": {
-    "cloudPlatform": "Azure",
-    "corePlatform": "Microsoft Fabric",
-    "ingestion": "Fabric Data Factory / Pipelines",
-    "biLayer": "Power BI",
-    "aiLayer": "N/A",
-    "rationale": "Microsoft Fabric natively supports the required Bronze/Silver/Gold Medallion architecture via OneLake and Lakehouses, integrates seamlessly with SQL sources, and provides robust enterprise-grade Power BI reporting with advanced RLS capabilities."
+    "cloudPlatform": "Microsoft Azure",
+    "corePlatform": "Databricks on Azure / Snowflake on Azure",
+    "ingestion": "Azure Data Factory (or Fivetran for SaaS) + dbt Core",
+    "biLayer": "Tableau Server / Tableau Cloud connected to Gold Layer",
+    "aiLayer": "Azure OpenAI (GPT-4o) with LlamaIndex / LangChain Text-to-SQL and semantic schema indexing",
+    "rationale": "Azure provides seamless integration between managed Lakehouse architectures (Databricks/Snowflake), enterprise Tableau connectivity, and enterprise-grade Azure OpenAI endpoints with private networking and strict governance for internal data querying."
   },
   "assumptions": [
-    "Client will provide timely access and necessary credentials to the source SQL database.",
-    "Network connectivity and firewall rules will allow secure data ingestion from the source to the cloud platform.",
-    "Business logic for transformations and RLS rules will be clearly documented and signed off during the architecture phase.",
-    "User acceptance testing (UAT) will be conducted by designated business stakeholders within agreed timeframes."
+    "Source systems provide accessible connectivity (APIs, direct DB read replicas, or flat exports) without third-party vendor blockers.",
+    "Data refresh frequency remains daily batch; no sub-hourly or real-time streaming pipelines are required.",
+    "GenAI use case is strictly limited to structured/tabular SQL data; no unstructured document parsing or multimodal inputs are in scope.",
+    "The environment topology is constrained to two environments (DEV and PROD) as specified in discovery answers.",
+    "Client team provides timely access to ERP/CRM source SMEs for business logic definition."
   ],
   "risksAndDependencies": [
     {
-      "item": "Source SQL database schema changes during development",
-      "severity": "Medium",
-      "mitigation": "Establish a change management process and implement schema validation checks in early ingestion pipelines."
+      "severity": "High",
+      "item": "Broad source count variance (6 to 15 sources) including legacy ERP/REST endpoints",
+      "mitigation": "Conduct early source discovery sprint to lock down the exact number of integrations and prioritize them into waves."
     },
     {
-      "item": "Availability of key business stakeholders for RLS requirement validation",
-      "severity": "Low",
-      "mitigation": "Schedule dedicated workshops early in the BI phase to define user groups and security matrices."
+      "severity": "Medium",
+      "item": "Text-to-SQL accuracy risks against complex enterprise data schemas",
+      "mitigation": "Constrain the GenAI assistant to a well-governed, documented Gold-layer dimensional model with enriched semantic dictionaries."
+    },
+    {
+      "severity": "Medium",
+      "item": "Uncertain Row-Level Security (RLS) requirements for BI and GenAI layers",
+      "mitigation": "Design database-level RBAC and views early to allow easy rollout of RLS if finalized during project development."
     }
   ],
   "missingInformation": [
-    "What specific type of SQL database is the source (e.g., SQL Server, PostgreSQL, MySQL) and is it hosted on-premises or in the cloud?",
-    "Are there specific performance SLAs required for the daily data refresh and report loading times?"
+    "What is the exact breakdown and list of the 6–15 source systems (specifically ERP and CRM platforms)?",
+    "Is Tableau deployed on-premises (Tableau Server) or hosted (Tableau Cloud)?",
+    "Will the AI assistant be consumed directly through an enterprise platform (e.g., Slack, MS Teams, custom web portal)?",
+    "Are there specific data sovereignty, regional residency, or compliance standards (e.g., GDPR, HIPAA, SOC 2) to factor into architecture?"
   ],
   "implementationRecommendations": [
-    "Adopt an agile, phased delivery approach focusing on an MVP with a subset of critical tables first.",
-    "Implement CI/CD practices early between DEV and PROD workspaces to streamline deployments.",
-    "Establish clear data governance and ownership roles prior to opening the BI layer to the 15 active users."
-  ],
-  "requestId": "est_1797860892871"
+    "Use dbt on top of the Lakehouse engine to standardize Medallion transformations, automated testing, and semantic documentation required by the GenAI layer.",
+    "Standardize on a certified Gold data mart for both Tableau and the GenAI assistant to avoid logic divergence.",
+    "Implement an automated observability and cost-tracking framework across daily batch runs and Azure OpenAI API consumption."
+  ]
 }
