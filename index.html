@@ -686,9 +686,9 @@
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('platform', this)">1.1 Data Platform Running Cost</button>
-      <button class="tab-btn" onclick="switchTab('ingestion', this)">1.2 Data Ingestion Cost</button>
-      <button class="tab-btn" onclick="switchTab('discovery', this)">1.3 Dynamic Discovery</button>
+      <button class="tab-btn active" onclick="switchTab('platform', this)">Data Platform Running Cost</button>
+      <button class="tab-btn" onclick="switchTab('ingestion', this)">Data Ingestion Cost</button>
+      <button class="tab-btn" onclick="switchTab('discovery', this)">Dynamic Discovery</button>
     </div>
 
     <!-- ======================= TAB 1: PLATFORM COST ======================= -->
@@ -890,6 +890,18 @@
         </div>
         <textarea id="discoverySummary" rows="5" readonly></textarea>
       </div>
+
+      <div class="summary-box" id="aiEstimateBox">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+          <strong style="font-size:0.95rem; color: var(--midnight-blue);">AI Project Estimate (MDs, Architecture & Risks)</strong>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn-outline" onclick="loadLatestEstimate(true)">↻ Load Latest Result</button>
+            <button class="btn-primary" id="runAiEstimateBtn" onclick="triggerDiscoveryAnalysis()">✨ Generate AI Estimate</button>
+          </div>
+        </div>
+        <div id="aiEstimateStatus" style="font-size:0.82rem; color:var(--slate-grey); margin-bottom:0.5rem;"></div>
+        <div id="aiEstimateOutput"></div>
+      </div>
     </section>
 
     <footer id="disclaimerFooter"></footer>
@@ -900,6 +912,7 @@
       owner: "gospodinov94",
       repo: "cloud-cost-estimator",
       workflowFile: "update-pricing.yml",
+      discoveryWorkflowFile: "analyze-discovery.yml",
       branch: "main"
     };
 
@@ -1049,7 +1062,6 @@
       document.getElementById("detectedTierScore").textContent = `Complexity Score: ${profile.score} / ${profile.maxScore}`;
       document.getElementById("detectedTierChips").innerHTML = profile.chipsHtml;
 
-      // Highlight the matching quick-start button dynamically
       document.querySelectorAll(".preset-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.preset === profile.key);
       });
@@ -1106,7 +1118,6 @@
       document.getElementById("devsOut").textContent = devs;
       document.getElementById("usersOut").textContent = users;
 
-      // Update live Small / Medium / Enterprise detection
       const profile = getTierProfile(rawTb, users, devs, hrsPerDay, envCount, freqMult);
       updateDetectedProfileUI(profile);
 
@@ -1206,7 +1217,7 @@
       updateSliderFill();
     }
 
-    function renderDiscovery() {
+    function getFilteredDiscoveryQuestions() {
       const activeScopes = [];
       if (document.getElementById("scopeData").checked) activeScopes.push("data");
       if (document.getElementById("scopeBi").checked) activeScopes.push("bi");
@@ -1220,6 +1231,12 @@
       const filtered = DISCOVERY_QUESTIONS.filter(q =>
         allowedLevels.includes(q.level) && q.scopes.some(s => activeScopes.includes(s))
       );
+
+      return { activeScopes, depth, filtered };
+    }
+
+    function renderDiscovery() {
+      const { filtered } = getFilteredDiscoveryQuestions();
 
       document.getElementById("discoveryList").innerHTML = filtered.length
         ? filtered.map(q => {
@@ -1245,21 +1262,7 @@
 
     function saveDiscoveryAnswer(id, val) {
       discoveryAnswers[id] = val;
-      renderSummaryOnly();
-    }
-
-    function renderSummaryOnly() {
-      const activeScopes = [];
-      if (document.getElementById("scopeData").checked) activeScopes.push("data");
-      if (document.getElementById("scopeBi").checked) activeScopes.push("bi");
-      if (document.getElementById("scopeAi").checked) activeScopes.push("ai");
-      const depth = document.getElementById("depthSelect").value;
-      const allowedLevels = depth === "essential" ? ["essential"]
-        : depth === "extended" ? ["essential", "extended"]
-        : ["essential", "extended", "deep"];
-      const filtered = DISCOVERY_QUESTIONS.filter(q =>
-        allowedLevels.includes(q.level) && q.scopes.some(s => activeScopes.includes(s))
-      );
+      const { filtered } = getFilteredDiscoveryQuestions();
       updateDiscoverySummary(filtered);
     }
 
@@ -1272,6 +1275,177 @@
       const text = document.getElementById("discoverySummary").value;
       await navigator.clipboard.writeText(text);
       alert("Summary copied to clipboard.");
+    }
+
+    async function triggerDiscoveryAnalysis() {
+      const { activeScopes, depth, filtered } = getFilteredDiscoveryQuestions();
+      if (!filtered.length) {
+        alert("Select at least one scope and answer a few questions first.");
+        return;
+      }
+
+      let token = localStorage.getItem("gh_admin_token");
+      if (!token) {
+        token = prompt("Enter your GitHub Personal Access Token (with 'Actions: Read and write' permission):");
+        if (!token) return;
+        localStorage.setItem("gh_admin_token", token.trim());
+      }
+
+      const requestId = `est_${Date.now()}`;
+      const payload = {
+        requestId,
+        scopes: activeScopes,
+        depth,
+        platformContext: {
+          rawTb: Number(document.getElementById("rawTbInput").value),
+          users: Number(document.getElementById("usersInput").value),
+          devs: Number(document.getElementById("devsInput").value),
+          environments: Number(document.getElementById("envSelect").value),
+          workload: document.getElementById("workloadSelect").value
+        },
+        answers: filtered.map(q => ({
+          id: q.id,
+          level: q.level,
+          scopes: q.scopes,
+          question: q.text,
+          answer: discoveryAnswers[q.id] || ""
+        }))
+      };
+
+      const btn = document.getElementById("runAiEstimateBtn");
+      const statusEl = document.getElementById("aiEstimateStatus");
+      btn.disabled = true;
+      btn.textContent = "⏳ Running AI analysis...";
+      statusEl.textContent = "Triggering GitHub Actions workflow...";
+
+      try {
+        const url = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/actions/workflows/${GITHUB_CONFIG.discoveryWorkflowFile}/dispatches`;
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${token}`,
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            ref: GITHUB_CONFIG.branch,
+            inputs: { payload: JSON.stringify(payload) }
+          })
+        });
+
+        if (response.status === 204) {
+          statusEl.textContent = "✅ Analysis started! Waiting for GitHub Actions to publish latest_estimate.json (~30–45s)...";
+          pollForEstimate(requestId, 12);
+        } else if (response.status === 401 || response.status === 403) {
+          localStorage.removeItem("gh_admin_token");
+          statusEl.textContent = "❌ Invalid or expired GitHub Token.";
+        } else {
+          const err = await response.json();
+          statusEl.textContent = `❌ GitHub API Error (${response.status}): ${err.message || "Unknown error"}`;
+        }
+      } catch (e) {
+        statusEl.textContent = "❌ Network error: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Generate AI Estimate";
+      }
+    }
+
+    function pollForEstimate(expectedRequestId, attemptsLeft) {
+      if (attemptsLeft <= 0) {
+        document.getElementById("aiEstimateStatus").textContent =
+          "Still running in GitHub Actions. Click 'Load Latest Result' in a moment.";
+        return;
+      }
+      setTimeout(async () => {
+        const found = await loadLatestEstimate(false, expectedRequestId);
+        if (!found) pollForEstimate(expectedRequestId, attemptsLeft - 1);
+      }, 5000);
+    }
+
+    async function loadLatestEstimate(showError = true, expectedRequestId = null) {
+      const statusEl = document.getElementById("aiEstimateStatus");
+      try {
+        const res = await fetch(`latest_estimate.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) {
+          if (showError) statusEl.textContent = "No saved estimate found yet. Click 'Generate AI Estimate' first.";
+          return false;
+        }
+        const data = await res.json();
+        if (expectedRequestId && data.requestId !== expectedRequestId) return false;
+        renderAiEstimate(data);
+        statusEl.textContent = `Last generated: ${formatLastUpdated(data.generatedAt)}`;
+        return true;
+      } catch (e) {
+        if (showError) statusEl.textContent = "Could not load latest_estimate.json: " + e.message;
+        return false;
+      }
+    }
+
+    function renderAiEstimate(data) {
+      const r = data.estimateRange || {};
+      const arch = data.recommendedArchitecture || {};
+      const phasesHtml = (data.effortBreakdown || []).map(p => `
+        <tr>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--cloud-grey);"><strong>${p.phase}</strong><br><span style="color:var(--slate-grey);font-size:0.78rem;">${(p.activities || []).join(" · ")}</span></td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--cloud-grey); font-size:0.82rem;">${(p.roles || []).join(", ")}</td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--cloud-grey); white-space:nowrap;"><strong>${p.expectedMDs} MD</strong><br><span style="color:var(--slate-grey);font-size:0.76rem;">(${p.minMDs}–${p.maxMDs})</span></td>
+        </tr>
+      `).join("");
+
+      const listHtml = arr => (arr || []).map(x => `<li>${x}</li>`).join("");
+      const risksHtml = (data.risksAndDependencies || []).map(x =>
+        `<li><strong>[${x.severity}]</strong> ${x.item} — <em>${x.mitigation}</em></li>`
+      ).join("");
+
+      document.getElementById("aiEstimateOutput").innerHTML = `
+        <div style="background:var(--pure-white); border:1px solid var(--ice-blue); border-radius:10px; padding:1rem; margin-top:0.5rem;">
+          <p style="margin-top:0;">${data.summary || ""}</p>
+          <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <div class="tier-chip chip-medium">Expected: <strong>${r.expectedMDs} MDs</strong></div>
+            <div class="tier-chip chip-small">Range: <strong>${r.minMDs} – ${r.maxMDs} MDs</strong></div>
+            <div class="tier-chip">Confidence: <strong>${r.confidence}</strong></div>
+          </div>
+          <p style="font-size:0.82rem; color:var(--slate-grey); margin-top:-0.5rem;">${r.rationale || ""}</p>
+
+          <h4 style="margin:1rem 0 0.4rem; color:var(--midnight-blue);">Effort Breakdown by Phase, Activity & Role</h4>
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
+              <thead>
+                <tr style="text-align:left; background:#EDF8FF;">
+                  <th style="padding:0.45rem;">Phase & Activities</th>
+                  <th style="padding:0.45rem;">Roles</th>
+                  <th style="padding:0.45rem;">Effort (MDs)</th>
+                </tr>
+              </thead>
+              <tbody>${phasesHtml}</tbody>
+            </table>
+          </div>
+
+          <h4 style="margin:1rem 0 0.4rem; color:var(--midnight-blue);">Recommended Architecture & Tech Stack</h4>
+          <p style="font-size:0.86rem; margin:0.2rem 0;">
+            <strong>Cloud:</strong> ${arch.cloudPlatform || "-"} ·
+            <strong>Platform:</strong> ${arch.corePlatform || "-"} ·
+            <strong>Ingestion:</strong> ${arch.ingestion || "-"} ·
+            <strong>BI:</strong> ${arch.biLayer || "-"} ·
+            <strong>AI:</strong> ${arch.aiLayer || "-"}
+          </p>
+          <p style="font-size:0.82rem; color:var(--slate-grey); margin-top:0.25rem;">${arch.rationale || ""}</p>
+
+          <h4 style="margin:1rem 0 0.4rem; color:var(--midnight-blue);">Assumptions</h4>
+          <ul style="font-size:0.84rem; margin:0; padding-left:1.25rem;">${listHtml(data.assumptions)}</ul>
+
+          <h4 style="margin:1rem 0 0.4rem; color:var(--midnight-blue);">Risks & Dependencies</h4>
+          <ul style="font-size:0.84rem; margin:0; padding-left:1.25rem;">${risksHtml}</ul>
+
+          <h4 style="margin:1rem 0 0.4rem; color:var(--midnight-blue);">Missing Information & Follow-up Questions</h4>
+          <ul style="font-size:0.84rem; margin:0; padding-left:1.25rem;">${listHtml(data.missingInformation)}</ul>
+
+          <h4 style="margin:1rem 0 0.4rem; color:var(--midnight-blue);">Implementation Recommendations</h4>
+          <ul style="font-size:0.84rem; margin:0; padding-left:1.25rem;">${listHtml(data.implementationRecommendations)}</ul>
+        </div>
+      `;
     }
 
     async function triggerPricingRefresh() {
