@@ -898,13 +898,10 @@
       <div class="summary-box" id="aiEstimateBox">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
           <strong style="font-size:0.95rem; color: var(--midnight-blue);">AI Project Estimate (MDs, Architecture & Risks)</strong>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button class="btn-outline" id="reloadEstimateBtn" onclick="loadLatestEstimate(true)">↻ Reload Saved Estimate</button>
-            <button class="btn-primary" id="runAiEstimateBtn" onclick="triggerDiscoveryAnalysis()">✨ Generate AI Estimate</button>
-          </div>
+          <button class="btn-primary" id="runAiEstimateBtn" onclick="triggerDiscoveryAnalysis()">✨ Generate AI Estimate</button>
         </div>
         <div style="font-size:0.78rem; color:var(--slate-grey); margin-bottom:0.65rem;">
-          Results auto-load here (~30–45s after generating). Use <em>Reload Saved Estimate</em> only to re-fetch a previous result.
+          Results auto-load here (~3 minutes after generating). Starting a new estimate clears the previous one.
         </div>
         <div id="aiEstimateStatus" style="font-size:0.82rem; color:var(--ocean-blue); font-weight:600; margin-bottom:0.5rem;"></div>
         <div id="aiEstimateOutput"></div>
@@ -1658,11 +1655,13 @@
       };
 
       const btn = document.getElementById("runAiEstimateBtn");
-      const reloadBtn = document.getElementById("reloadEstimateBtn");
       const statusEl = document.getElementById("aiEstimateStatus");
+      const outputEl = document.getElementById("aiEstimateOutput");
+
+      // Clear previous estimate immediately so old results aren't left on screen
+      outputEl.innerHTML = "";
       btn.disabled = true;
-      reloadBtn.disabled = true;
-      btn.textContent = "⏳ Running AI analysis...";
+      btn.textContent = "⏳ Generating (~3 min)...";
       statusEl.textContent = "Triggering GitHub Actions workflow...";
 
       try {
@@ -1682,70 +1681,65 @@
         });
 
         if (response.status === 204) {
-          statusEl.textContent = "⏳ Analyzing in GitHub Actions... (checking automatically every 5s)";
-          pollForEstimate(requestId, 1, 12);
+          statusEl.textContent = "⏳ Generating estimate in GitHub Actions (~3 min). This page will auto-load the result when ready...";
+          // 10s interval * 30 attempts = 5 minutes max wait
+          pollForEstimate(requestId, 1, 30);
         } else if (response.status === 401 || response.status === 403) {
           localStorage.removeItem("gh_admin_token");
           statusEl.textContent = "❌ Invalid or expired GitHub Token.";
           btn.disabled = false;
-          reloadBtn.disabled = false;
           btn.textContent = "✨ Generate AI Estimate";
         } else {
           const err = await response.json();
           statusEl.textContent = `❌ GitHub API Error (${response.status}): ${err.message || "Unknown error"}`;
           btn.disabled = false;
-          reloadBtn.disabled = false;
           btn.textContent = "✨ Generate AI Estimate";
         }
       } catch (e) {
         statusEl.textContent = "❌ Network error: " + e.message;
         btn.disabled = false;
-        reloadBtn.disabled = false;
         btn.textContent = "✨ Generate AI Estimate";
       }
     }
 
     function pollForEstimate(expectedRequestId, attempt, maxAttempts) {
       const btn = document.getElementById("runAiEstimateBtn");
-      const reloadBtn = document.getElementById("reloadEstimateBtn");
       const statusEl = document.getElementById("aiEstimateStatus");
 
       if (attempt > maxAttempts) {
-        statusEl.textContent = "Still running in GitHub Actions. Click 'Reload Saved Estimate' in a moment.";
+        statusEl.textContent = "Timed out waiting (~5 min). Please check the GitHub Actions tab or try generating again.";
         btn.disabled = false;
-        reloadBtn.disabled = false;
         btn.textContent = "✨ Generate AI Estimate";
         return;
       }
 
-      statusEl.textContent = `⏳ Analyzing in GitHub Actions... (attempt ${attempt}/${maxAttempts})`;
+      const elapsedSec = attempt * 10;
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = elapsedSec % 60;
+      statusEl.textContent = `⏳ Generating AI estimate... (${mins}m ${secs}s elapsed · usually takes ~3 min, auto-loading when ready)`;
+
       setTimeout(async () => {
-        const found = await loadLatestEstimate(false, expectedRequestId);
+        const found = await loadLatestEstimate(expectedRequestId);
         if (found) {
           btn.disabled = false;
-          reloadBtn.disabled = false;
           btn.textContent = "✨ Generate AI Estimate";
         } else {
           pollForEstimate(expectedRequestId, attempt + 1, maxAttempts);
         }
-      }, 5000);
+      }, 10000);
     }
 
-    async function loadLatestEstimate(showError = true, expectedRequestId = null) {
+    async function loadLatestEstimate(expectedRequestId) {
       const statusEl = document.getElementById("aiEstimateStatus");
       try {
         const res = await fetch(`latest_estimate.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) {
-          if (showError) statusEl.textContent = "No saved estimate found yet. Click 'Generate AI Estimate' first.";
-          return false;
-        }
+        if (!res.ok) return false;
         const data = await res.json();
-        if (expectedRequestId && data.requestId !== expectedRequestId) return false;
+        if (data.requestId !== expectedRequestId) return false;
         renderAiEstimate(data);
-        statusEl.textContent = `✅ Estimate loaded (generated: ${formatLastUpdated(data.generatedAt)})`;
+        statusEl.textContent = `✅ Estimate ready (generated: ${formatLastUpdated(data.generatedAt)})`;
         return true;
       } catch (e) {
-        if (showError) statusEl.textContent = "Could not load latest_estimate.json: " + e.message;
         return false;
       }
     }
