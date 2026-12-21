@@ -222,7 +222,7 @@
       bottom: calc(100% + 8px);
       left: 50%;
       transform: translateX(-50%);
-      width: 240px;
+      width: 245px;
       background: var(--midnight-blue);
       color: var(--pure-white);
       font-size: 0.74rem;
@@ -258,30 +258,59 @@
       padding: 0.42rem 0.65rem;
     }
 
-    .preset-info-banner {
-      background: #EDF8FF;
+    /* Live Detected Profile Banner */
+    .detected-profile-banner {
+      background: #F7FBFF;
       border: 1px solid var(--ice-blue);
-      border-left: 4px solid var(--beye-blue);
-      border-radius: 10px;
-      padding: 0.65rem 0.95rem;
-      margin-bottom: 1.25rem;
-      font-size: 0.82rem;
-      color: var(--deep-marine);
+      border-left: 5px solid var(--beye-blue);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.35rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
+      gap: 1rem;
       flex-wrap: wrap;
     }
-    .preset-info-banner strong { color: var(--midnight-blue); }
-
-    .btn-link-reset {
-      background: transparent;
-      color: var(--ocean-blue);
-      padding: 0.2rem 0.5rem;
-      font-size: 0.76rem;
-      text-decoration: underline;
+    .detected-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
     }
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--pure-white);
+      background: var(--beye-blue);
+    }
+    .tier-score {
+      font-size: 0.78rem;
+      color: var(--slate-grey);
+      font-weight: 600;
+    }
+    .tier-chips {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .tier-chip {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 600;
+      border: 1px solid var(--cloud-grey);
+      background: var(--pure-white);
+      color: var(--charcoal);
+    }
+    .tier-chip.chip-small { border-color: var(--sky-blue); background: #EDF8FF; color: var(--deep-marine); }
+    .tier-chip.chip-medium { border-color: var(--beye-blue); background: #E1F4FF; color: var(--midnight-blue); }
+    .tier-chip.chip-large { border-color: var(--apricot); background: #FFF4EE; color: var(--warm-chestnut); }
 
     .grid {
       display: grid;
@@ -666,16 +695,16 @@
     <section id="tab-platform" class="tab-panel active">
       <div class="preset-controls-row">
         <div class="preset-bar">
-          <strong style="font-size:0.84rem; margin-right:0.25rem;">Organization Size:</strong>
+          <strong style="font-size:0.84rem; margin-right:0.25rem;">Quick-Start Presets:</strong>
           <button class="preset-btn has-tooltip" data-preset="small"
-            data-tooltip="Startup or single department: 1–10 TB raw data, 1–3 developers, 5–30 BI users, daily batch refreshes, 1–2 environments (DEV/PROD)."
-            onclick="switchOrgPreset('small')">Small <span class="info-dot">i</span></button>
-          <button class="preset-btn active has-tooltip" data-preset="medium"
-            data-tooltip="Mid-market company: 10–50 TB raw data, 3–8 developers, 30–150 BI users, hourly ETL & BI workloads, 3 environments (DEV/QA/PROD)."
-            onclick="switchOrgPreset('medium')">Medium <span class="info-dot">i</span></button>
+            data-tooltip="Jump to typical Small profile: 1–10 TB raw data, 1–3 devs, 5–30 BI users, daily batch, 1–2 environments."
+            onclick="applyOrgPreset('small')">Small <span class="info-dot">i</span></button>
+          <button class="preset-btn has-tooltip" data-preset="medium"
+            data-tooltip="Jump to typical Medium profile: 11–50 TB raw data, 4–9 devs, 35–150 BI users, hourly ETL & BI, 3 environments."
+            onclick="applyOrgPreset('medium')">Medium <span class="info-dot">i</span></button>
           <button class="preset-btn has-tooltip" data-preset="large"
-            data-tooltip="Large enterprise: 50+ TB raw data, 10+ developers, 200+ active users, near real-time/streaming & AI workloads, strict compliance retention."
-            onclick="switchOrgPreset('large')">Enterprise <span class="info-dot">i</span></button>
+            data-tooltip="Jump to typical Enterprise profile: 51+ TB raw data, 10+ devs, 155+ users, near real-time/streaming & AI, high retention."
+            onclick="applyOrgPreset('large')">Enterprise <span class="info-dot">i</span></button>
         </div>
 
         <div class="scenario-bar">
@@ -692,9 +721,13 @@
         </div>
       </div>
 
-      <div class="preset-info-banner" id="presetInfoBanner">
-        <span id="presetInfoText"></span>
-        <button class="btn-link-reset" onclick="resetCurrentPreset()">Reset this tab to defaults</button>
+      <!-- Live Auto-Detected Profile Banner -->
+      <div class="detected-profile-banner" id="detectedProfileBanner">
+        <div class="detected-left">
+          <span class="tier-badge" id="detectedTierBadge">Detected Profile: Medium</span>
+          <span class="tier-score" id="detectedTierScore">Score: 10 / 17</span>
+        </div>
+        <div class="tier-chips" id="detectedTierChips"></div>
       </div>
 
       <div class="grid">
@@ -872,13 +905,7 @@
 
     const CONFIG = JSON.parse(document.getElementById("pricing-config").textContent);
 
-    const PRESET_DESCRIPTIONS = {
-      small: "<strong>Small Organization:</strong> Startup or single department · Typical profile: 1–10 TB raw data, 1–3 developers, 5–30 BI users, daily batch refreshes, 1–2 environments.",
-      medium: "<strong>Medium Organization:</strong> Mid-market production BI & ETL · Typical profile: 10–50 TB raw data, 3–8 developers, 30–150 BI users, hourly refreshes, 3 environments (DEV/QA/PROD).",
-      large: "<strong>Enterprise Organization:</strong> Multi-team / high concurrency · Typical profile: 50+ TB raw data, 10+ developers, 200+ active users, near real-time/streaming or AI, high compliance retention."
-    };
-
-    const DEFAULT_PRESET_STATES = {
+    const PRESET_DEFAULTS = {
       small: {
         rawTb: 3, medallion: "1.8", env: "2", retention: "1.05", freq: "0.8",
         hours: 4, devs: 2, users: 15, size: "small", workload: "bi", commitment: "payg"
@@ -894,35 +921,13 @@
     };
 
     const READY_SCENARIOS = {
-      startup_bi: {
-        targetPreset: "small",
-        state: { rawTb: 2, medallion: "1.8", env: "2", retention: "1.05", freq: "0.8", hours: 3, devs: 1, users: 15, size: "small", workload: "bi", commitment: "payg" }
-      },
-      dept_etl: {
-        targetPreset: "small",
-        state: { rawTb: 5, medallion: "2.5", env: "2", retention: "1.2", freq: "1.0", hours: 5, devs: 3, users: 25, size: "small", workload: "etl", commitment: "payg" }
-      },
-      mid_bi: {
-        targetPreset: "medium",
-        state: { rawTb: 15, medallion: "2.5", env: "3", retention: "1.2", freq: "1.0", hours: 7, devs: 5, users: 60, size: "medium", workload: "bi", commitment: "payg" }
-      },
-      mid_ecom: {
-        targetPreset: "medium",
-        state: { rawTb: 30, medallion: "2.5", env: "3", retention: "1.2", freq: "1.4", hours: 10, devs: 6, users: 120, size: "medium", workload: "etl", commitment: "reserved" }
-      },
-      ent_mesh: {
-        targetPreset: "large",
-        state: { rawTb: 80, medallion: "2.5", env: "3", retention: "1.45", freq: "1.4", hours: 14, devs: 16, users: 350, size: "large", workload: "etl", commitment: "reserved" }
-      },
-      ent_ai: {
-        targetPreset: "large",
-        state: { rawTb: 120, medallion: "2.5", env: "3", retention: "1.45", freq: "1.9", hours: 20, devs: 20, users: 200, size: "large", workload: "ai_ml", commitment: "reserved" }
-      }
+      startup_bi: { rawTb: 2, medallion: "1.8", env: "2", retention: "1.05", freq: "0.8", hours: 3, devs: 1, users: 15, size: "small", workload: "bi", commitment: "payg" },
+      dept_etl: { rawTb: 5, medallion: "2.5", env: "2", retention: "1.2", freq: "1.0", hours: 5, devs: 3, users: 25, size: "small", workload: "etl", commitment: "payg" },
+      mid_bi: { rawTb: 15, medallion: "2.5", env: "3", retention: "1.2", freq: "1.0", hours: 7, devs: 5, users: 60, size: "medium", workload: "bi", commitment: "payg" },
+      mid_ecom: { rawTb: 30, medallion: "2.5", env: "3", retention: "1.2", freq: "1.4", hours: 10, devs: 6, users: 120, size: "medium", workload: "etl", commitment: "reserved" },
+      ent_mesh: { rawTb: 80, medallion: "2.5", env: "3", retention: "1.45", freq: "1.4", hours: 14, devs: 16, users: 350, size: "large", workload: "etl", commitment: "reserved" },
+      ent_ai: { rawTb: 120, medallion: "2.5", env: "3", retention: "1.45", freq: "1.9", hours: 20, devs: 20, users: 200, size: "large", workload: "ai_ml", commitment: "reserved" }
     };
-
-    // Mutable per-tab state so switching keeps previous edits
-    const presetStates = JSON.parse(JSON.stringify(DEFAULT_PRESET_STATES));
-    let currentPreset = "medium";
 
     const DISCOVERY_QUESTIONS = [
       // Essential - Data Platform
@@ -973,23 +978,7 @@
       return raw;
     }
 
-    function saveCurrentFormToPreset(presetKey) {
-      presetStates[presetKey] = {
-        rawTb: Number(document.getElementById("rawTbInput").value),
-        medallion: document.getElementById("medallionSelect").value,
-        env: document.getElementById("envSelect").value,
-        retention: document.getElementById("retentionSelect").value,
-        freq: document.getElementById("freqSelect").value,
-        hours: Number(document.getElementById("hoursInput").value),
-        devs: Number(document.getElementById("devsInput").value),
-        users: Number(document.getElementById("usersInput").value),
-        size: document.getElementById("sizeSelect").value,
-        workload: document.getElementById("workloadSelect").value,
-        commitment: document.getElementById("commitmentSelect").value
-      };
-    }
-
-    function loadPresetStateToForm(state) {
+    function loadStateToForm(state) {
       document.getElementById("rawTbInput").value = state.rawTb;
       document.getElementById("medallionSelect").value = state.medallion;
       document.getElementById("envSelect").value = state.env;
@@ -1003,41 +992,67 @@
       document.getElementById("commitmentSelect").value = state.commitment;
     }
 
-    function updatePresetUI() {
-      document.querySelectorAll(".preset-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.preset === currentPreset);
-      });
-      document.getElementById("presetInfoText").innerHTML = PRESET_DESCRIPTIONS[currentPreset];
-    }
-
-    function switchOrgPreset(preset) {
-      if (preset === currentPreset) return;
-      saveCurrentFormToPreset(currentPreset);
-      currentPreset = preset;
-      loadPresetStateToForm(presetStates[currentPreset]);
-      updatePresetUI();
-      recalcPlatform();
-    }
-
-    function resetCurrentPreset() {
-      presetStates[currentPreset] = JSON.parse(JSON.stringify(DEFAULT_PRESET_STATES[currentPreset]));
-      loadPresetStateToForm(presetStates[currentPreset]);
+    function applyOrgPreset(preset) {
+      if (!PRESET_DEFAULTS[preset]) return;
+      loadStateToForm(PRESET_DEFAULTS[preset]);
       document.getElementById("scenarioSelect").value = "";
       recalcPlatform();
     }
 
     function applyScenario(scenarioId) {
       if (!scenarioId || !READY_SCENARIOS[scenarioId]) return;
-      const scenario = READY_SCENARIOS[scenarioId];
-      // Save current tab before jumping if targetPreset differs
-      if (scenario.targetPreset !== currentPreset) {
-        saveCurrentFormToPreset(currentPreset);
-        currentPreset = scenario.targetPreset;
-      }
-      presetStates[currentPreset] = { ...scenario.state };
-      loadPresetStateToForm(presetStates[currentPreset]);
-      updatePresetUI();
+      loadStateToForm(READY_SCENARIOS[scenarioId]);
       recalcPlatform();
+    }
+
+    function getTierProfile(rawTb, users, devs, hrsPerDay, envCount, freqMult) {
+      const dataPts = rawTb <= 10 ? 1 : rawTb <= 50 ? 2 : 3;
+      const usersPts = users <= 30 ? 1 : users <= 150 ? 2 : 3;
+      const devsPts = devs <= 3 ? 1 : devs <= 9 ? 2 : 3;
+      const hrsPts = hrsPerDay <= 5 ? 1 : hrsPerDay <= 12 ? 2 : 3;
+      const envPts = envCount <= 2 ? 1 : 2;
+      const freqPts = freqMult <= 0.8 ? 1 : freqMult <= 1.0 ? 2 : 3;
+
+      const score = dataPts + usersPts + devsPts + hrsPts + envPts + freqPts;
+
+      let key = "small", label = "Small", color = "var(--ocean-blue)";
+      if (score >= 14) {
+        key = "large"; label = "Enterprise"; color = "var(--beye-orange)";
+      } else if (score >= 9) {
+        key = "medium"; label = "Medium"; color = "var(--beye-blue)";
+      }
+
+      const toChip = (pts, text) => {
+        const cls = pts === 1 ? "chip-small" : pts === 2 ? "chip-medium" : "chip-large";
+        const tier = pts === 1 ? "S" : pts === 2 ? "M" : "E";
+        return `<span class="tier-chip ${cls}">${text}: ${tier}</span>`;
+      };
+
+      const chipsHtml = [
+        toChip(dataPts, `Data ${rawTb}TB`),
+        toChip(usersPts, `Users ${users}`),
+        toChip(devsPts, `Devs ${devs}`),
+        toChip(hrsPts, `${hrsPerDay}h/day`),
+        toChip(envPts, `${envCount} Env`),
+        toChip(freqPts, freqMult <= 0.8 ? "Daily" : freqMult <= 1.0 ? "Hourly" : freqMult <= 1.4 ? "Near RT" : "Streaming")
+      ].join("");
+
+      return { key, label, color, score, maxScore: 17, chipsHtml };
+    }
+
+    function updateDetectedProfileUI(profile) {
+      const banner = document.getElementById("detectedProfileBanner");
+      const badge = document.getElementById("detectedTierBadge");
+      banner.style.borderLeftColor = profile.color;
+      badge.style.background = profile.color;
+      badge.textContent = `Detected Profile: ${profile.label}`;
+      document.getElementById("detectedTierScore").textContent = `Complexity Score: ${profile.score} / ${profile.maxScore}`;
+      document.getElementById("detectedTierChips").innerHTML = profile.chipsHtml;
+
+      // Highlight the matching quick-start button dynamically
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.preset === profile.key);
+      });
     }
 
     function init() {
@@ -1051,8 +1066,7 @@
       populateSelect("workloadSelect", CONFIG.questions.workloads, "etl");
       populateSelect("commitmentSelect", CONFIG.questions.commitments, "payg");
 
-      loadPresetStateToForm(presetStates[currentPreset]);
-      updatePresetUI();
+      loadStateToForm(PRESET_DEFAULTS.medium);
 
       recalcPlatform();
       recalcIngestion();
@@ -1075,8 +1089,6 @@
     }
 
     function recalcPlatform() {
-      saveCurrentFormToPreset(currentPreset);
-
       const rawTb = Number(document.getElementById("rawTbInput").value);
       const medallionMult = Number(document.getElementById("medallionSelect").value);
       const envCount = Number(document.getElementById("envSelect").value);
@@ -1093,6 +1105,10 @@
       document.getElementById("hoursOut").textContent = hrsPerDay;
       document.getElementById("devsOut").textContent = devs;
       document.getElementById("usersOut").textContent = users;
+
+      // Update live Small / Medium / Enterprise detection
+      const profile = getTierProfile(rawTb, users, devs, hrsPerDay, envCount, freqMult);
+      updateDetectedProfileUI(profile);
 
       const envStorageMult = envCount === 1 ? 1.0 : envCount === 2 ? 1.25 : 1.5;
       const envComputeMult = envCount === 1 ? 1.0 : envCount === 2 ? 1.2 : 1.35;
