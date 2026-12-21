@@ -892,14 +892,17 @@
       </div>
 
       <div class="summary-box" id="aiEstimateBox">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
           <strong style="font-size:0.95rem; color: var(--midnight-blue);">AI Project Estimate (MDs, Architecture & Risks)</strong>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button class="btn-outline" onclick="loadLatestEstimate(true)">↻ Load Latest Result</button>
+            <button class="btn-outline" id="reloadEstimateBtn" onclick="loadLatestEstimate(true)">↻ Reload Saved Estimate</button>
             <button class="btn-primary" id="runAiEstimateBtn" onclick="triggerDiscoveryAnalysis()">✨ Generate AI Estimate</button>
           </div>
         </div>
-        <div id="aiEstimateStatus" style="font-size:0.82rem; color:var(--slate-grey); margin-bottom:0.5rem;"></div>
+        <div style="font-size:0.78rem; color:var(--slate-grey); margin-bottom:0.65rem;">
+          Results auto-load here (~30–45s after generating). Use <em>Reload Saved Estimate</em> only to re-fetch a previous result.
+        </div>
+        <div id="aiEstimateStatus" style="font-size:0.82rem; color:var(--ocean-blue); font-weight:600; margin-bottom:0.5rem;"></div>
         <div id="aiEstimateOutput"></div>
       </div>
     </section>
@@ -944,28 +947,131 @@
 
     const DISCOVERY_QUESTIONS = [
       // Essential - Data Platform
-      { id: "d1", level: "essential", scopes: ["data"], text: "How many data sources do you have (ERP, CRM, SQL, APIs, files)?" },
-      { id: "d2", level: "essential", scopes: ["data"], text: "What is the estimated raw data volume (GB/TB) and annual growth rate?" },
-      { id: "d3", level: "essential", scopes: ["data"], text: "How frequently should data be refreshed (daily, hourly, real-time)?" },
+      {
+        id: "d1",
+        level: "essential",
+        scopes: ["data"],
+        text: "How many and what data sources do you have?",
+        placeholder: "e.g. 12 total — SAP ERP, Salesforce CRM, PostgreSQL, 3 REST APIs, Excel/CSV files"
+      },
+      {
+        id: "d2",
+        level: "essential",
+        scopes: ["data"],
+        text: "Approximately how much data do you have today, and how fast is it growing per year?",
+        placeholder: "e.g. ~5 TB right now, growing by ~20–30% per year (or ~1.5 TB/year)"
+      },
+      {
+        id: "d3",
+        level: "essential",
+        scopes: ["data"],
+        text: "How frequently should data be refreshed (daily, hourly, real-time)?",
+        placeholder: "e.g. Daily overnight batch, hourly for sales, near real-time for orders"
+      },
       // Essential - BI
-      { id: "b1", level: "essential", scopes: ["bi"], text: "How many active users will consume reports and dashboards?" },
-      { id: "b2", level: "essential", scopes: ["bi"], text: "Which BI tools are currently in use (Power BI, Tableau, Looker, Qlik)?" },
+      {
+        id: "b1",
+        level: "essential",
+        scopes: ["bi"],
+        text: "How many active users will consume reports and dashboards?",
+        placeholder: "e.g. 50 viewers, 10 report builders, 5 executives"
+      },
+      {
+        id: "b2",
+        level: "essential",
+        scopes: ["bi"],
+        text: "Which BI tools are currently in use (Power BI, Tableau, Looker, Qlik)?",
+        placeholder: "e.g. Power BI Pro, migrating from Excel & legacy SSRS"
+      },
       // Essential - AI
-      { id: "a1", level: "essential", scopes: ["ai"], text: "What AI/GenAI use cases are you targeting (RAG chatbot, forecasting, classification)?" },
-      { id: "a2", level: "essential", scopes: ["ai"], text: "What types of data will be used (structured tables, PDFs, emails)?" },
+      {
+        id: "a1",
+        level: "essential",
+        scopes: ["ai"],
+        text: "What AI/GenAI use cases are you targeting (RAG chatbot, forecasting, classification)?",
+        placeholder: "e.g. Internal knowledge-base chatbot, demand forecasting"
+      },
+      {
+        id: "a2",
+        level: "essential",
+        scopes: ["ai"],
+        text: "What types of data will be used (structured tables, PDFs, emails)?",
+        placeholder: "e.g. SQL tables + 10,000 PDF contracts and SharePoint docs"
+      },
 
       // Extended
-      { id: "d4", level: "extended", scopes: ["data"], text: "Is a Medallion architecture (Bronze / Silver / Gold) required, and what are your Time Travel / retention policies?" },
-      { id: "d5", level: "extended", scopes: ["data"], text: "How many environments do you need (DEV, QA, PROD)?" },
-      { id: "b3", level: "extended", scopes: ["bi"], text: "Do you require Row-Level Security (RLS) and department/client-level access isolation?" },
-      { id: "a3", level: "extended", scopes: ["ai"], text: "What is the expected number of daily AI users and queries/requests?" },
-      { id: "c1", level: "extended", scopes: ["data", "bi", "ai"], text: "Do you have a preferred cloud provider (Azure, AWS, GCP) or regulatory/data residency requirements?" },
+      {
+        id: "d4",
+        level: "extended",
+        scopes: ["data"],
+        text: "Do you need a Medallion architecture (Bronze / Silver / Gold)?",
+        placeholder: "e.g. Yes, full Bronze/Silver/Gold · No, single curated layer · Not sure yet"
+      },
+      {
+        id: "d8",
+        level: "extended",
+        scopes: ["data"],
+        text: "What are your Time Travel, backup, and data retention policies?",
+        placeholder: "e.g. 7 days Time Travel + 1 year archive · 30 days standard · 7 years compliance retention"
+      },
+      {
+        id: "d5",
+        level: "extended",
+        scopes: ["data"],
+        text: "How many environments do you need (DEV, QA, PROD)?",
+        placeholder: "e.g. 3 environments (DEV, QA, PROD) or 2 (DEV, PROD)"
+      },
+      {
+        id: "b3",
+        level: "extended",
+        scopes: ["bi"],
+        text: "Do you require Row-Level Security (RLS) and department/client-level access isolation?",
+        placeholder: "e.g. Yes, by country and department · No, open internal access"
+      },
+      {
+        id: "a3",
+        level: "extended",
+        scopes: ["ai"],
+        text: "What is the expected number of daily AI users and queries/requests?",
+        placeholder: "e.g. 40 daily users, ~500 prompts/day"
+      },
+      {
+        id: "c1",
+        level: "extended",
+        scopes: ["data", "bi", "ai"],
+        text: "Do you have a preferred cloud provider (Azure, AWS, GCP) or regulatory/data residency requirements?",
+        placeholder: "e.g. Azure West Europe, GDPR compliant, no data leaving EU"
+      },
 
       // Technical Deep Dive
-      { id: "d6", level: "deep", scopes: ["data"], text: "Do source systems support CDC (Change Data Capture), or only full reloads / watermark timestamps?" },
-      { id: "d7", level: "deep", scopes: ["data"], text: "Are Private Endpoints, VNet peering, customer-managed keys (CMK), and CI/CD (GitOps) required?" },
-      { id: "b4", level: "deep", scopes: ["bi"], text: "What are the target query response SLAs and peak concurrency expectations?" },
-      { id: "a4", level: "deep", scopes: ["ai"], text: "Must models run inside your isolated tenant/VPC, and what is the evaluation & guardrails strategy?" }
+      {
+        id: "d6",
+        level: "deep",
+        scopes: ["data"],
+        text: "Do source systems support CDC (Change Data Capture), or only full reloads / watermark timestamps?",
+        placeholder: "e.g. SQL Server has CDC; ERP only exports daily CSV snapshots"
+      },
+      {
+        id: "d7",
+        level: "deep",
+        scopes: ["data"],
+        text: "Are Private Endpoints, VNet peering, customer-managed keys (CMK), and CI/CD (GitOps) required?",
+        placeholder: "e.g. Private Endpoints + Azure DevOps CI/CD required; CMK optional"
+      },
+      {
+        id: "b4",
+        level: "deep",
+        scopes: ["bi"],
+        text: "What are the target query response SLAs and peak concurrency expectations?",
+        placeholder: "e.g. <3s dashboard load, ~30 concurrent users on Monday mornings"
+      },
+      {
+        id: "a4",
+        level: "deep",
+        scopes: ["ai"],
+        text: "Must models run inside your isolated tenant/VPC, and what is the evaluation & guardrails strategy?",
+        placeholder: "e.g. Must stay in private Azure OpenAI tenant with content filtering"
+      }
     ];
 
     const discoveryAnswers = {};
@@ -1242,6 +1348,7 @@
         ? filtered.map(q => {
             const levelClass = q.level === "essential" ? "tag-essential" : q.level === "extended" ? "tag-extended" : "tag-deep";
             const savedVal = discoveryAnswers[q.id] || "";
+            const placeholder = (q.placeholder || "Notes / client answer...").replace(/"/g, '&quot;');
             return `
               <div class="q-item">
                 <div class="q-item-header">
@@ -1251,7 +1358,7 @@
                     ${q.scopes.map(s => `<span class="tag">${s.toUpperCase()}</span>`).join("")}
                   </div>
                 </div>
-                <input type="text" placeholder="Notes / client answer..." value="${savedVal.replace(/"/g, '&quot;')}" oninput="saveDiscoveryAnswer('${q.id}', this.value)" />
+                <input type="text" placeholder="${placeholder}" value="${savedVal.replace(/"/g, '&quot;')}" oninput="saveDiscoveryAnswer('${q.id}', this.value)" />
               </div>
             `;
           }).join("")
@@ -1313,8 +1420,10 @@
       };
 
       const btn = document.getElementById("runAiEstimateBtn");
+      const reloadBtn = document.getElementById("reloadEstimateBtn");
       const statusEl = document.getElementById("aiEstimateStatus");
       btn.disabled = true;
+      reloadBtn.disabled = true;
       btn.textContent = "⏳ Running AI analysis...";
       statusEl.textContent = "Triggering GitHub Actions workflow...";
 
@@ -1335,32 +1444,52 @@
         });
 
         if (response.status === 204) {
-          statusEl.textContent = "✅ Analysis started! Waiting for GitHub Actions to publish latest_estimate.json (~30–45s)...";
-          pollForEstimate(requestId, 12);
+          statusEl.textContent = "⏳ Analyzing in GitHub Actions... (checking automatically every 5s)";
+          pollForEstimate(requestId, 1, 12);
         } else if (response.status === 401 || response.status === 403) {
           localStorage.removeItem("gh_admin_token");
           statusEl.textContent = "❌ Invalid or expired GitHub Token.";
+          btn.disabled = false;
+          reloadBtn.disabled = false;
+          btn.textContent = "✨ Generate AI Estimate";
         } else {
           const err = await response.json();
           statusEl.textContent = `❌ GitHub API Error (${response.status}): ${err.message || "Unknown error"}`;
+          btn.disabled = false;
+          reloadBtn.disabled = false;
+          btn.textContent = "✨ Generate AI Estimate";
         }
       } catch (e) {
         statusEl.textContent = "❌ Network error: " + e.message;
-      } finally {
         btn.disabled = false;
+        reloadBtn.disabled = false;
         btn.textContent = "✨ Generate AI Estimate";
       }
     }
 
-    function pollForEstimate(expectedRequestId, attemptsLeft) {
-      if (attemptsLeft <= 0) {
-        document.getElementById("aiEstimateStatus").textContent =
-          "Still running in GitHub Actions. Click 'Load Latest Result' in a moment.";
+    function pollForEstimate(expectedRequestId, attempt, maxAttempts) {
+      const btn = document.getElementById("runAiEstimateBtn");
+      const reloadBtn = document.getElementById("reloadEstimateBtn");
+      const statusEl = document.getElementById("aiEstimateStatus");
+
+      if (attempt > maxAttempts) {
+        statusEl.textContent = "Still running in GitHub Actions. Click 'Reload Saved Estimate' in a moment.";
+        btn.disabled = false;
+        reloadBtn.disabled = false;
+        btn.textContent = "✨ Generate AI Estimate";
         return;
       }
+
+      statusEl.textContent = `⏳ Analyzing in GitHub Actions... (attempt ${attempt}/${maxAttempts})`;
       setTimeout(async () => {
         const found = await loadLatestEstimate(false, expectedRequestId);
-        if (!found) pollForEstimate(expectedRequestId, attemptsLeft - 1);
+        if (found) {
+          btn.disabled = false;
+          reloadBtn.disabled = false;
+          btn.textContent = "✨ Generate AI Estimate";
+        } else {
+          pollForEstimate(expectedRequestId, attempt + 1, maxAttempts);
+        }
       }, 5000);
     }
 
@@ -1375,7 +1504,7 @@
         const data = await res.json();
         if (expectedRequestId && data.requestId !== expectedRequestId) return false;
         renderAiEstimate(data);
-        statusEl.textContent = `Last generated: ${formatLastUpdated(data.generatedAt)}`;
+        statusEl.textContent = `✅ Estimate loaded (generated: ${formatLastUpdated(data.generatedAt)})`;
         return true;
       } catch (e) {
         if (showError) statusEl.textContent = "Could not load latest_estimate.json: " + e.message;
