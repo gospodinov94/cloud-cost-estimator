@@ -163,27 +163,124 @@
       margin: 0 0 0.9rem;
     }
 
-    /* Preset pills */
+    /* Preset pills + Tooltips */
+    .preset-controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
     .preset-bar {
       display: flex;
       gap: 0.5rem;
       flex-wrap: wrap;
-      margin-bottom: 1.25rem;
       align-items: center;
       color: var(--midnight-blue);
     }
+
     .preset-btn {
+      position: relative;
       background: #F4FAFF;
       color: var(--charcoal);
       border: 1px solid var(--ice-blue);
       padding: 0.45rem 0.95rem;
       border-radius: 999px;
       font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
     }
     .preset-btn.active {
       background: var(--beye-blue);
       color: var(--pure-white);
       border-color: var(--beye-blue);
+    }
+    .info-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(0, 124, 190, 0.14);
+      color: var(--ocean-blue);
+    }
+    .preset-btn.active .info-dot {
+      background: rgba(255, 255, 255, 0.25);
+      color: var(--pure-white);
+    }
+
+    /* CSS Hover Tooltip */
+    .has-tooltip::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      background: var(--midnight-blue);
+      color: var(--pure-white);
+      font-size: 0.74rem;
+      font-weight: 400;
+      line-height: 1.4;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 41, 62, 0.22);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      z-index: 20;
+      text-align: left;
+    }
+    .has-tooltip:hover::after,
+    .has-tooltip:focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .scenario-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      min-width: 280px;
+    }
+    .scenario-bar select {
+      width: auto;
+      min-width: 260px;
+      font-size: 0.82rem;
+      padding: 0.42rem 0.65rem;
+    }
+
+    .preset-info-banner {
+      background: #EDF8FF;
+      border: 1px solid var(--ice-blue);
+      border-left: 4px solid var(--beye-blue);
+      border-radius: 10px;
+      padding: 0.65rem 0.95rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--deep-marine);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .preset-info-banner strong { color: var(--midnight-blue); }
+
+    .btn-link-reset {
+      background: transparent;
+      color: var(--ocean-blue);
+      padding: 0.2rem 0.5rem;
+      font-size: 0.76rem;
+      text-decoration: underline;
     }
 
     .grid {
@@ -211,7 +308,7 @@
     .q-val { color: var(--beye-orange); font-weight: 700; white-space: nowrap; }
     .q-hint { font-size: 0.76rem; color: var(--slate-grey); margin-top: 0.35rem; }
 
-    /* Sliders: B-EYE Blue fill (left) & Mist Grey track (right) */
+    /* Sliders */
     input[type="range"] {
       width: 100%;
       cursor: pointer;
@@ -567,11 +664,37 @@
 
     <!-- ======================= TAB 1: PLATFORM COST ======================= -->
     <section id="tab-platform" class="tab-panel active">
-      <div class="preset-bar">
-        <strong style="font-size:0.84rem; margin-right:0.25rem;">Organization Size:</strong>
-        <button class="preset-btn" data-preset="small" onclick="applyOrgPreset('small')">Small</button>
-        <button class="preset-btn active" data-preset="medium" onclick="applyOrgPreset('medium')">Medium</button>
-        <button class="preset-btn" data-preset="large" onclick="applyOrgPreset('large')">Enterprise</button>
+      <div class="preset-controls-row">
+        <div class="preset-bar">
+          <strong style="font-size:0.84rem; margin-right:0.25rem;">Organization Size:</strong>
+          <button class="preset-btn has-tooltip" data-preset="small"
+            data-tooltip="Startup or single department: 1–10 TB raw data, 1–3 developers, 5–30 BI users, daily batch refreshes, 1–2 environments (DEV/PROD)."
+            onclick="switchOrgPreset('small')">Small <span class="info-dot">i</span></button>
+          <button class="preset-btn active has-tooltip" data-preset="medium"
+            data-tooltip="Mid-market company: 10–50 TB raw data, 3–8 developers, 30–150 BI users, hourly ETL & BI workloads, 3 environments (DEV/QA/PROD)."
+            onclick="switchOrgPreset('medium')">Medium <span class="info-dot">i</span></button>
+          <button class="preset-btn has-tooltip" data-preset="large"
+            data-tooltip="Large enterprise: 50+ TB raw data, 10+ developers, 200+ active users, near real-time/streaming & AI workloads, strict compliance retention."
+            onclick="switchOrgPreset('large')">Enterprise <span class="info-dot">i</span></button>
+        </div>
+
+        <div class="scenario-bar">
+          <strong style="font-size:0.84rem; color: var(--midnight-blue);">Ready Scenarios:</strong>
+          <select id="scenarioSelect" onchange="applyScenario(this.value)">
+            <option value="">-- Load a preset scenario --</option>
+            <option value="startup_bi">Small: Startup BI (2 TB · 15 users · Daily)</option>
+            <option value="dept_etl">Small: Dept. Analytics (5 TB · 25 users · Hourly)</option>
+            <option value="mid_bi">Medium: Mid-Market BI & ETL (15 TB · 60 users · 3 Envs)</option>
+            <option value="mid_ecom">Medium: E-Commerce Near RT (30 TB · 120 users · Micro-batch)</option>
+            <option value="ent_mesh">Enterprise: Global Data Platform (80 TB · 350 users · 3 Envs)</option>
+            <option value="ent_ai">Enterprise: Streaming & AI Hub (120 TB · 200 users · 24/7)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="preset-info-banner" id="presetInfoBanner">
+        <span id="presetInfoText"></span>
+        <button class="btn-link-reset" onclick="resetCurrentPreset()">Reset this tab to defaults</button>
       </div>
 
       <div class="grid">
@@ -749,6 +872,58 @@
 
     const CONFIG = JSON.parse(document.getElementById("pricing-config").textContent);
 
+    const PRESET_DESCRIPTIONS = {
+      small: "<strong>Small Organization:</strong> Startup or single department · Typical profile: 1–10 TB raw data, 1–3 developers, 5–30 BI users, daily batch refreshes, 1–2 environments.",
+      medium: "<strong>Medium Organization:</strong> Mid-market production BI & ETL · Typical profile: 10–50 TB raw data, 3–8 developers, 30–150 BI users, hourly refreshes, 3 environments (DEV/QA/PROD).",
+      large: "<strong>Enterprise Organization:</strong> Multi-team / high concurrency · Typical profile: 50+ TB raw data, 10+ developers, 200+ active users, near real-time/streaming or AI, high compliance retention."
+    };
+
+    const DEFAULT_PRESET_STATES = {
+      small: {
+        rawTb: 3, medallion: "1.8", env: "2", retention: "1.05", freq: "0.8",
+        hours: 4, devs: 2, users: 15, size: "small", workload: "bi", commitment: "payg"
+      },
+      medium: {
+        rawTb: 10, medallion: "2.5", env: "3", retention: "1.2", freq: "1.0",
+        hours: 6, devs: 4, users: 35, size: "medium", workload: "etl", commitment: "payg"
+      },
+      large: {
+        rawTb: 60, medallion: "2.5", env: "3", retention: "1.45", freq: "1.4",
+        hours: 12, devs: 12, users: 250, size: "large", workload: "etl", commitment: "reserved"
+      }
+    };
+
+    const READY_SCENARIOS = {
+      startup_bi: {
+        targetPreset: "small",
+        state: { rawTb: 2, medallion: "1.8", env: "2", retention: "1.05", freq: "0.8", hours: 3, devs: 1, users: 15, size: "small", workload: "bi", commitment: "payg" }
+      },
+      dept_etl: {
+        targetPreset: "small",
+        state: { rawTb: 5, medallion: "2.5", env: "2", retention: "1.2", freq: "1.0", hours: 5, devs: 3, users: 25, size: "small", workload: "etl", commitment: "payg" }
+      },
+      mid_bi: {
+        targetPreset: "medium",
+        state: { rawTb: 15, medallion: "2.5", env: "3", retention: "1.2", freq: "1.0", hours: 7, devs: 5, users: 60, size: "medium", workload: "bi", commitment: "payg" }
+      },
+      mid_ecom: {
+        targetPreset: "medium",
+        state: { rawTb: 30, medallion: "2.5", env: "3", retention: "1.2", freq: "1.4", hours: 10, devs: 6, users: 120, size: "medium", workload: "etl", commitment: "reserved" }
+      },
+      ent_mesh: {
+        targetPreset: "large",
+        state: { rawTb: 80, medallion: "2.5", env: "3", retention: "1.45", freq: "1.4", hours: 14, devs: 16, users: 350, size: "large", workload: "etl", commitment: "reserved" }
+      },
+      ent_ai: {
+        targetPreset: "large",
+        state: { rawTb: 120, medallion: "2.5", env: "3", retention: "1.45", freq: "1.9", hours: 20, devs: 20, users: 200, size: "large", workload: "ai_ml", commitment: "reserved" }
+      }
+    };
+
+    // Mutable per-tab state so switching keeps previous edits
+    const presetStates = JSON.parse(JSON.stringify(DEFAULT_PRESET_STATES));
+    let currentPreset = "medium";
+
     const DISCOVERY_QUESTIONS = [
       // Essential - Data Platform
       { id: "d1", level: "essential", scopes: ["data"], text: "How many data sources do you have (ERP, CRM, SQL, APIs, files)?" },
@@ -798,6 +973,73 @@
       return raw;
     }
 
+    function saveCurrentFormToPreset(presetKey) {
+      presetStates[presetKey] = {
+        rawTb: Number(document.getElementById("rawTbInput").value),
+        medallion: document.getElementById("medallionSelect").value,
+        env: document.getElementById("envSelect").value,
+        retention: document.getElementById("retentionSelect").value,
+        freq: document.getElementById("freqSelect").value,
+        hours: Number(document.getElementById("hoursInput").value),
+        devs: Number(document.getElementById("devsInput").value),
+        users: Number(document.getElementById("usersInput").value),
+        size: document.getElementById("sizeSelect").value,
+        workload: document.getElementById("workloadSelect").value,
+        commitment: document.getElementById("commitmentSelect").value
+      };
+    }
+
+    function loadPresetStateToForm(state) {
+      document.getElementById("rawTbInput").value = state.rawTb;
+      document.getElementById("medallionSelect").value = state.medallion;
+      document.getElementById("envSelect").value = state.env;
+      document.getElementById("retentionSelect").value = state.retention;
+      document.getElementById("freqSelect").value = state.freq;
+      document.getElementById("hoursInput").value = state.hours;
+      document.getElementById("devsInput").value = state.devs;
+      document.getElementById("usersInput").value = state.users;
+      document.getElementById("sizeSelect").value = state.size;
+      document.getElementById("workloadSelect").value = state.workload;
+      document.getElementById("commitmentSelect").value = state.commitment;
+    }
+
+    function updatePresetUI() {
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.preset === currentPreset);
+      });
+      document.getElementById("presetInfoText").innerHTML = PRESET_DESCRIPTIONS[currentPreset];
+    }
+
+    function switchOrgPreset(preset) {
+      if (preset === currentPreset) return;
+      saveCurrentFormToPreset(currentPreset);
+      currentPreset = preset;
+      loadPresetStateToForm(presetStates[currentPreset]);
+      updatePresetUI();
+      recalcPlatform();
+    }
+
+    function resetCurrentPreset() {
+      presetStates[currentPreset] = JSON.parse(JSON.stringify(DEFAULT_PRESET_STATES[currentPreset]));
+      loadPresetStateToForm(presetStates[currentPreset]);
+      document.getElementById("scenarioSelect").value = "";
+      recalcPlatform();
+    }
+
+    function applyScenario(scenarioId) {
+      if (!scenarioId || !READY_SCENARIOS[scenarioId]) return;
+      const scenario = READY_SCENARIOS[scenarioId];
+      // Save current tab before jumping if targetPreset differs
+      if (scenario.targetPreset !== currentPreset) {
+        saveCurrentFormToPreset(currentPreset);
+        currentPreset = scenario.targetPreset;
+      }
+      presetStates[currentPreset] = { ...scenario.state };
+      loadPresetStateToForm(presetStates[currentPreset]);
+      updatePresetUI();
+      recalcPlatform();
+    }
+
     function init() {
       document.getElementById("appTitle").textContent = CONFIG.meta.title;
       document.getElementById("appSubtitle").textContent = CONFIG.meta.subtitle;
@@ -808,6 +1050,9 @@
       populateSelect("sizeSelect", CONFIG.questions.sizes, "medium");
       populateSelect("workloadSelect", CONFIG.questions.workloads, "etl");
       populateSelect("commitmentSelect", CONFIG.questions.commitments, "payg");
+
+      loadPresetStateToForm(presetStates[currentPreset]);
+      updatePresetUI();
 
       recalcPlatform();
       recalcIngestion();
@@ -822,44 +1067,6 @@
       btn.classList.add("active");
     }
 
-    function applyOrgPreset(preset) {
-      document.querySelectorAll(".preset-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.preset === preset);
-      });
-      if (preset === "small") {
-        document.getElementById("rawTbInput").value = 3;
-        document.getElementById("medallionSelect").value = "1.8";
-        document.getElementById("envSelect").value = "2";
-        document.getElementById("retentionSelect").value = "1.05";
-        document.getElementById("freqSelect").value = "0.8";
-        document.getElementById("hoursInput").value = 4;
-        document.getElementById("devsInput").value = 2;
-        document.getElementById("usersInput").value = 15;
-        document.getElementById("sizeSelect").value = "small";
-      } else if (preset === "medium") {
-        document.getElementById("rawTbInput").value = 10;
-        document.getElementById("medallionSelect").value = "2.5";
-        document.getElementById("envSelect").value = "3";
-        document.getElementById("retentionSelect").value = "1.2";
-        document.getElementById("freqSelect").value = "1.0";
-        document.getElementById("hoursInput").value = 6;
-        document.getElementById("devsInput").value = 4;
-        document.getElementById("usersInput").value = 35;
-        document.getElementById("sizeSelect").value = "medium";
-      } else {
-        document.getElementById("rawTbInput").value = 60;
-        document.getElementById("medallionSelect").value = "2.5";
-        document.getElementById("envSelect").value = "3";
-        document.getElementById("retentionSelect").value = "1.45";
-        document.getElementById("freqSelect").value = "1.4";
-        document.getElementById("hoursInput").value = 12;
-        document.getElementById("devsInput").value = 12;
-        document.getElementById("usersInput").value = 250;
-        document.getElementById("sizeSelect").value = "large";
-      }
-      recalcPlatform();
-    }
-
     function populateSelect(elementId, items, defaultId) {
       const el = document.getElementById(elementId);
       el.innerHTML = items.map(item =>
@@ -868,6 +1075,8 @@
     }
 
     function recalcPlatform() {
+      saveCurrentFormToPreset(currentPreset);
+
       const rawTb = Number(document.getElementById("rawTbInput").value);
       const medallionMult = Number(document.getElementById("medallionSelect").value);
       const envCount = Number(document.getElementById("envSelect").value);
