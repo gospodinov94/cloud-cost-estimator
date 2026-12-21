@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cloud Data Platform Pricing Estimator</title>
+  <title>B-EYE Cloud Project Estimator & Discovery Tool</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -14,7 +14,8 @@
       --accent: #2563eb;
       --accent-soft: #eff6ff;
       --green: #16a34a;
-      --green-soft: #dcfce7;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
     }
 
     * { box-sizing: border-box; }
@@ -23,16 +24,16 @@
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 2rem 1rem;
+      padding: 1.5rem 1rem 3rem;
       line-height: 1.5;
     }
 
     .container {
-      max-width: 1000px;
+      max-width: 1180px;
       margin: 0 auto;
       background: var(--surface);
       border-radius: 16px;
-      padding: 2.25rem;
+      padding: 2rem;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
       border: 1px solid var(--border);
     }
@@ -40,20 +41,39 @@
     header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 1.5rem;
-      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
     }
 
-    h1 { margin: 0 0 0.25rem; font-size: 1.75rem; letter-spacing: -0.02em; }
-    .subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+    }
 
-    .meta-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .brand-logo {
+      height: 46px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 38px;
+      background: var(--border);
+    }
+
+    h1 { margin: 0 0 0.15rem; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.88rem; }
+
+    .meta-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
     .badge-date {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       background: #f8fafc;
       border: 1px solid var(--border);
       padding: 0.4rem 0.75rem;
@@ -61,338 +81,577 @@
       color: var(--muted);
     }
 
-    button.btn-print {
-      background: var(--text);
-      color: #fff;
+    button {
       border: none;
-      padding: 0.5rem 1rem;
+      padding: 0.5rem 0.95rem;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
-    button.btn-print:hover { opacity: 0.9; }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-dark { background: var(--text); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
 
-    button.btn-admin {
-      display: none;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
     }
-    button.btn-admin:hover { opacity: 0.9; }
-    button.btn-admin:disabled { opacity: 0.6; cursor: not-allowed; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px 8px 0 0;
+      padding: 0.7rem 1.15rem;
+      font-size: 0.92rem;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-bottom-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .section-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
       font-weight: 700;
-      margin-bottom: 1rem;
+      margin: 0 0 0.9rem;
     }
 
-    .questions-grid {
+    /* Preset pills */
+    .preset-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+    .preset-btn {
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .preset-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
     }
 
-    .q-card {
+    .card-input {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.15rem;
+      padding: 1rem;
     }
-
-    .q-card label {
+    .card-input label {
       display: flex;
       justify-content: space-between;
       font-weight: 600;
-      font-size: 0.92rem;
-      margin-bottom: 0.6rem;
+      font-size: 0.86rem;
+      margin-bottom: 0.5rem;
+      gap: 0.5rem;
     }
-
-    .q-val { color: var(--accent); font-weight: 700; }
-    .q-hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; }
+    .q-val { color: var(--accent); font-weight: 700; white-space: nowrap; }
+    .q-hint { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; }
 
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    select {
+    select, input[type="number"], input[type="text"], textarea {
       width: 100%;
-      padding: 0.55rem 0.75rem;
+      padding: 0.5rem 0.65rem;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #fff;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       color: var(--text);
+      font-family: inherit;
     }
 
+    .checkbox-group {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Results */
     .results-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-      margin-bottom: 2rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.5rem;
     }
-
     .vendor-card {
       border: 2px solid var(--border);
       border-radius: 14px;
-      padding: 1.5rem;
+      padding: 1.35rem;
       position: relative;
-      transition: transform 0.15s ease, border-color 0.15s ease;
       background: #fff;
     }
-
     .vendor-card.best-fit {
       border-color: var(--green);
-      background: linear-gradient(to bottom, #f0fdf4 0%, #ffffff 35%);
+      background: linear-gradient(to bottom, var(--green-soft) 0%, #ffffff 35%);
     }
-
     .best-badge {
       display: none;
       position: absolute;
-      top: -12px;
-      right: 16px;
+      top: -11px;
+      right: 14px;
       background: var(--green);
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 0.2rem 0.65rem;
+      padding: 0.15rem 0.6rem;
       border-radius: 999px;
     }
     .vendor-card.best-fit .best-badge { display: inline-block; }
 
-    .vendor-name { font-size: 1.2rem; font-weight: 700; margin: 0 0 0.25rem; }
-    .vendor-sku { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; min-height: 1.2em; }
-    .price-total { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.25rem; }
-    .price-annual { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .vendor-name { font-size: 1.12rem; font-weight: 700; margin: 0 0 0.15rem; }
+    .vendor-sku { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.8rem; min-height: 1.2em; }
+    .price-total { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+    .price-range { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.9rem; }
 
     .breakdown {
       border-top: 1px solid var(--border);
-      padding-top: 0.9rem;
-      font-size: 0.85rem;
+      padding-top: 0.75rem;
+      font-size: 0.82rem;
     }
-    .b-row { display: flex; justify-content: space-between; margin-bottom: 0.35rem; }
-    .bar-wrap { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; margin-top: 0.6rem; }
+    .b-row { display: flex; justify-content: space-between; margin-bottom: 0.3rem; }
+    .bar-wrap { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; margin-top: 0.55rem; }
     .bar-compute { background: var(--accent); height: 100%; }
     .bar-storage { background: #94a3b8; height: 100%; }
+    .bar-users { background: var(--amber); height: 100%; }
 
     .legend {
       display: flex;
-      gap: 1.25rem;
-      font-size: 0.8rem;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 1.5rem;
+      margin-bottom: 1rem;
     }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+    /* Discovery */
+    .discovery-controls {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+      margin-bottom: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+      margin-bottom: 0.75rem;
+      background: #fff;
+    }
+    .q-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .q-item-title { font-weight: 600; font-size: 0.92rem; }
+    .q-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .tag-essential { background: #dcfce7; color: #166534; }
+    .tag-extended { background: #dbeafe; color: #1e40af; }
+    .tag-deep { background: #fae8ff; color: #86198f; }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1.5rem;
+    }
 
     footer {
       border-top: 1px solid var(--border);
       padding-top: 1rem;
-      font-size: 0.8rem;
+      margin-top: 1.75rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
-    @media (max-width: 820px) { .results-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+      .brand-divider { display: none; }
+      .brand-logo { height: 38px; }
+    }
+
     @media print {
       body { background: #fff; padding: 0; }
       .container { box-shadow: none; border: none; padding: 0; }
-      button.btn-print, button.btn-admin { display: none !important; }
+      .tabs, button { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
     }
   </style>
 </head>
 <body>
 
   <!-- =====================================================================
-       AI-EDITABLE PRICING & QUESTIONS DATA BLOCK
+       AI-EDITABLE PRICING & QUESTIONS DATA BLOCK (Compatible with update_pricing.py)
        ===================================================================== -->
   <script id="pricing-config" type="application/json">
-              {
+  {
     "meta": {
-      "title": "Cloud Data Platform Cost Estimator",
-      "subtitle": "Interactive monthly & annual TCO comparison for client discovery",
-      "lastUpdated": "2026-12-18T09:34:56Z",
+      "title": "Cloud Project Estimator & Discovery",
+      "subtitle": "Data Platform TCO, Data Ingestion comparison & Dynamic Discovery Questionnaire",
+      "lastUpdated": "2026-12-21T09:25:00Z",
       "regionLabel": "US East / Standard Enterprise Rates",
       "currencySymbol": "$",
       "workingDaysPerMonth": 22
     },
     "questions": {
       "sizes": [
-        {
-          "id": "small",
-          "label": "Small (Departmental / Dev & Test)"
-        },
-        {
-          "id": "medium",
-          "label": "Medium (Production BI & Daily ETL)"
-        },
-        {
-          "id": "large",
-          "label": "Large (High-Concurrency / Heavy Spark & ML)"
-        }
+        { "id": "small", "label": "Small (Startup / Departmental)" },
+        { "id": "medium", "label": "Medium (Mid-Market / Production BI & ETL)" },
+        { "id": "large", "label": "Enterprise (High-Concurrency / Multi-Team)" }
       ],
       "workloads": [
-        {
-          "id": "bi",
-          "label": "BI & SQL Data Warehousing",
-          "dbMult": 0.9,
-          "sfMult": 0.95,
-          "fbMult": 1.0
-        },
-        {
-          "id": "etl",
-          "label": "Mixed ETL & Analytics",
-          "dbMult": 1.0,
-          "sfMult": 1.05,
-          "fbMult": 1.0
-        },
-        {
-          "id": "ai_ml",
-          "label": "Data Science, Streaming & AI",
-          "dbMult": 1.05,
-          "sfMult": 1.25,
-          "fbMult": 1.15
-        }
+        { "id": "bi", "label": "BI & SQL Data Warehousing", "dbMult": 0.9, "sfMult": 0.95, "fbMult": 1.0 },
+        { "id": "etl", "label": "Mixed ETL & Analytics", "dbMult": 1.0, "sfMult": 1.05, "fbMult": 1.0 },
+        { "id": "ai_ml", "label": "Data Science, Streaming & AI", "dbMult": 1.05, "sfMult": 1.25, "fbMult": 1.15 }
       ],
       "commitments": [
-        {
-          "id": "payg",
-          "label": "Pay-As-You-Go (Flexible / On-Demand)"
-        },
-        {
-          "id": "reserved",
-          "label": "1-Year Reserved Capacity Commitment"
-        }
+        { "id": "payg", "label": "Pay-As-You-Go (On-Demand)" },
+        { "id": "reserved", "label": "1-Year Reserved Capacity Commitment" }
       ]
     },
     "vendors": {
       "databricks": {
         "name": "Databricks",
-        "storagePerTB": 23.0,
+        "storagePerTB": 23,
         "reservedDiscount": 0.8,
+        "userSeatMonthly": 15,
         "tiers": {
-          "small": {
-            "sku": "Jobs / SQL Serverless (Small)",
-            "hourlyCompute": 1.9
-          },
-          "medium": {
-            "sku": "All-Purpose / SQL Pro (Medium)",
-            "hourlyCompute": 4.75
-          },
-          "large": {
-            "sku": "Multi-Node Photon Cluster (Large)",
-            "hourlyCompute": 11.5
-          }
+          "small": { "sku": "Jobs / SQL Serverless (Small)", "hourlyCompute": 1.9 },
+          "medium": { "sku": "All-Purpose / SQL Pro (Medium)", "hourlyCompute": 4.75 },
+          "large": { "sku": "Multi-Node Photon Cluster (Large)", "hourlyCompute": 11.5 }
         }
       },
       "snowflake": {
         "name": "Snowflake",
-        "storagePerTB": 23.0,
+        "storagePerTB": 23,
         "reservedDiscount": 0.85,
+        "userSeatMonthly": 0,
         "tiers": {
-          "small": {
-            "sku": "Small Warehouse (2 Credits/hr @ $3)",
-            "hourlyCompute": 6.0
-          },
-          "medium": {
-            "sku": "Medium Warehouse (4 Credits/hr @ $3)",
-            "hourlyCompute": 12.0
-          },
-          "large": {
-            "sku": "Large Warehouse (8 Credits/hr @ $3)",
-            "hourlyCompute": 24.0
-          }
+          "small": { "sku": "Small Warehouse (2 Credits/hr @ $3)", "hourlyCompute": 6.0 },
+          "medium": { "sku": "Medium Warehouse (4 Credits/hr @ $3)", "hourlyCompute": 12.0 },
+          "large": { "sku": "Large Warehouse (8 Credits/hr @ $3)", "hourlyCompute": 24.0 }
         }
       },
       "fabric": {
         "name": "Microsoft Fabric",
-        "storagePerTB": 23.0,
+        "storagePerTB": 23,
         "reservedDiscount": 0.59,
+        "userSeatMonthly": 10,
         "tiers": {
-          "small": {
-            "sku": "F8 Capacity (8 CUs)",
-            "hourlyCompute": 1.44
-          },
-          "medium": {
-            "sku": "F16 Capacity (16 CUs)",
-            "hourlyCompute": 2.88
-          },
-          "large": {
-            "sku": "F64 Capacity (64 CUs)",
-            "hourlyCompute": 11.52
-          }
+          "small": { "sku": "F8 Capacity (8 CUs)", "hourlyCompute": 1.44 },
+          "medium": { "sku": "F16 Capacity (16 CUs)", "hourlyCompute": 2.88 },
+          "large": { "sku": "F64 Capacity (64 CUs)", "hourlyCompute": 11.52 }
         }
       }
-    }
+    },
+    "ingestionTools": [
+      {
+        "id": "adf",
+        "name": "Azure Data Factory",
+        "model": "Pipeline runs + DIU hours (Azure)",
+        "baseMonthly": 80,
+        "perMillionRows": 0.85,
+        "perConnector": 12,
+        "realtimeMult": 1.35,
+        "maintenanceNote": "Low/no-code, native to the Azure & Fabric ecosystem"
+      },
+      {
+        "id": "openflow",
+        "name": "Snowflake Openflow",
+        "model": "Managed runtime compute credits",
+        "baseMonthly": 250,
+        "perMillionRows": 0.65,
+        "perConnector": 20,
+        "realtimeMult": 1.25,
+        "maintenanceNote": "Integrated within Snowflake for batch & streaming flows"
+      },
+      {
+        "id": "fivetran",
+        "name": "Fivetran",
+        "model": "Monthly Active Rows (MAR)",
+        "baseMonthly": 500,
+        "perMillionRows": 2.2,
+        "perConnector": 35,
+        "realtimeMult": 1.4,
+        "maintenanceNote": "Fully managed, fastest setup, costlier at high volumes"
+      },
+      {
+        "id": "airbyte",
+        "name": "Airbyte (Cloud / Self-Hosted)",
+        "model": "Capacity credits / compute",
+        "baseMonthly": 150,
+        "perMillionRows": 1.15,
+        "perConnector": 15,
+        "realtimeMult": 1.2,
+        "maintenanceNote": "Flexible, open-source option when extra control is needed"
+      },
+      {
+        "id": "custom",
+        "name": "Custom (Python / Spark / dlt)",
+        "model": "Cloud compute + engineering overhead",
+        "baseMonthly": 120,
+        "perMillionRows": 0.35,
+        "perConnector": 45,
+        "realtimeMult": 1.15,
+        "maintenanceNote": "Lowest cloud bill, but requires ongoing maintenance"
+      }
+    ]
   }
   </script>
 
   <div class="container">
     <header>
-      <div>
-        <h1 id="appTitle">Cloud Data Platform Cost Estimator</h1>
-        <p class="subtitle" id="appSubtitle"></p>
+      <div class="brand-header">
+        <img src="B-EYE-LOGO-TAGLINE-TRANSPARENT.png" alt="B-EYE - data. intelligence. results." class="brand-logo" />
+        <div class="brand-divider"></div>
+        <div>
+          <h1 id="appTitle"></h1>
+          <p class="subtitle" id="appSubtitle"></p>
+        </div>
       </div>
       <div class="meta-actions">
         <span class="badge-date" id="lastUpdatedBadge"></span>
-        <button class="btn-admin" id="adminRefreshBtn" onclick="triggerPricingRefresh()">↻ Refresh Pricing</button>
-        <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn-primary" id="adminRefreshBtn" onclick="triggerPricingRefresh()">↻ Refresh Pricing</button>
+        <button class="btn-dark" onclick="window.print()">Print / Save PDF</button>
       </div>
     </header>
 
-    <div class="section-title">1. Client Workload Questionnaire</div>
-    <div class="questions-grid">
-      <div class="q-card">
-        <label>Total Data Storage <span class="q-val"><span id="storageOut">15</span> TB</span></label>
-        <input type="range" id="storageInput" min="1" max="250" value="15" oninput="recalculate()" />
-        <div class="q-hint">Managed tables, lakehouse files, and historical data.</div>
-      </div>
-
-      <div class="q-card">
-        <label>Active Compute / Day <span class="q-val"><span id="hoursOut">6</span> hrs/day</span></label>
-        <input type="range" id="hoursInput" min="1" max="24" value="6" oninput="recalculate()" />
-        <div class="q-hint">Average daily window clusters/warehouses are active.</div>
-      </div>
-
-      <div class="q-card">
-        <label>Environment & Compute Size</label>
-        <select id="sizeSelect" onchange="recalculate()"></select>
-        <div class="q-hint">Scales virtual warehouse, DBU cluster, or Fabric CU tier.</div>
-      </div>
-
-      <div class="q-card">
-        <label>Primary Workload Focus</label>
-        <select id="workloadSelect" onchange="recalculate()"></select>
-        <div class="q-hint">Adjusts efficiency factors for SQL vs. Spark/AI workloads.</div>
-      </div>
-
-      <div class="q-card">
-        <label>Purchasing Model</label>
-        <select id="commitmentSelect" onchange="recalculate()"></select>
-        <div class="q-hint">Applies standard 1-year reserved capacity discounts.</div>
-      </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('platform', this)">1.1 Data Platform Running Cost</button>
+      <button class="tab-btn" onclick="switchTab('ingestion', this)">1.2 Data Ingestion Cost</button>
+      <button class="tab-btn" onclick="switchTab('discovery', this)">1.3 Dynamic Discovery</button>
     </div>
 
-    <div class="section-title">2. Estimated Platform Cost Comparison</div>
-    <div class="legend">
-      <span><span class="dot" style="background: var(--accent);"></span>Compute Cost</span>
-      <span><span class="dot" style="background: #94a3b8;"></span>Storage Cost</span>
-    </div>
+    <!-- ======================= TAB 1: PLATFORM COST ======================= -->
+    <section id="tab-platform" class="tab-panel active">
+      <div class="preset-bar">
+        <strong style="font-size:0.84rem; margin-right:0.25rem;">Organization Size:</strong>
+        <button class="preset-btn" data-preset="small" onclick="applyOrgPreset('small')">Small</button>
+        <button class="preset-btn active" data-preset="medium" onclick="applyOrgPreset('medium')">Medium</button>
+        <button class="preset-btn" data-preset="large" onclick="applyOrgPreset('large')">Enterprise</button>
+      </div>
 
-    <div class="results-grid" id="resultsGrid"></div>
+      <div class="grid">
+        <div class="card-input">
+          <label>Raw Data Volume <span class="q-val"><span id="rawTbOut">10</span> TB</span></label>
+          <input type="range" id="rawTbInput" min="1" max="300" value="10" oninput="recalcPlatform()" />
+          <div class="q-hint">Initial volume prior to Medallion transformations.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Medallion Architecture</label>
+          <select id="medallionSelect" onchange="recalcPlatform()">
+            <option value="1.0">No Medallion (1.0x storage)</option>
+            <option value="1.8">Bronze + Silver (1.8x storage)</option>
+            <option value="2.5" selected>Bronze + Silver + Gold (2.5x storage)</option>
+          </select>
+          <div class="q-hint">Multiplies storage based on the number of data layers.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Environments (DEV / QA / PROD)</label>
+          <select id="envSelect" onchange="recalcPlatform()">
+            <option value="1">1 Environment (PROD only)</option>
+            <option value="2">2 Environments (DEV + PROD)</option>
+            <option value="3" selected>3 Environments (DEV + QA + PROD)</option>
+          </select>
+          <div class="q-hint">DEV/QA add fractional compute and storage overhead.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Time Travel / Fail-safe / Retention</label>
+          <select id="retentionSelect" onchange="recalcPlatform()">
+            <option value="1.05">Minimal (1–7 days, +5% storage)</option>
+            <option value="1.2" selected>Standard (30 days + Fail-safe, +20%)</option>
+            <option value="1.45">High / Compliance (90+ days, +45%)</option>
+          </select>
+          <div class="q-hint">Data recovery, snapshot, and archiving policy.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Processing Frequency</label>
+          <select id="freqSelect" onchange="recalcPlatform()">
+            <option value="0.8">Daily Batch (1x per day)</option>
+            <option value="1.0" selected>Hourly / Intra-day</option>
+            <option value="1.4">Near Real-Time / Micro-batch</option>
+            <option value="1.9">Continuous Streaming (24/7)</option>
+          </select>
+          <div class="q-hint">Directly impacts active compute intensity.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Active Compute / Day <span class="q-val"><span id="hoursOut">6</span> hrs/day</span></label>
+          <input type="range" id="hoursInput" min="1" max="24" value="6" oninput="recalcPlatform()" />
+          <div class="q-hint">Average daily active window in PROD.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Developers <span class="q-val"><span id="devsOut">4</span></span></label>
+          <input type="range" id="devsInput" min="1" max="50" value="4" oninput="recalcPlatform()" />
+          <div class="q-hint">Adds development compute overhead.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Active Business Users <span class="q-val"><span id="usersOut">35</span></span></label>
+          <input type="range" id="usersInput" min="5" max="1000" step="5" value="35" oninput="recalcPlatform()" />
+          <div class="q-hint">BI users (affects per-seat licensing & concurrency).</div>
+        </div>
+
+        <div class="card-input">
+          <label>Compute Tier (SKU)</label>
+          <select id="sizeSelect" onchange="recalcPlatform()"></select>
+        </div>
+
+        <div class="card-input">
+          <label>Primary Workload Focus</label>
+          <select id="workloadSelect" onchange="recalcPlatform()"></select>
+        </div>
+
+        <div class="card-input">
+          <label>Purchasing Model</label>
+          <select id="commitmentSelect" onchange="recalcPlatform()"></select>
+        </div>
+      </div>
+
+      <div class="section-title">Estimated Monthly Cost (with Min–Max Complexity Range)</div>
+      <div class="legend">
+        <span><span class="dot" style="background: var(--accent);"></span>Compute</span>
+        <span><span class="dot" style="background: #94a3b8;"></span>Storage (incl. Medallion & Retention)</span>
+        <span><span class="dot" style="background: var(--amber);"></span>Licensing / Users</span>
+      </div>
+      <div class="results-grid" id="platformResults"></div>
+    </section>
+
+    <!-- ======================= TAB 2: INGESTION COST ======================= -->
+    <section id="tab-ingestion" class="tab-panel">
+      <div class="grid">
+        <div class="card-input">
+          <label>Data Sources / Connectors <span class="q-val"><span id="ingSourcesOut">12</span></span></label>
+          <input type="range" id="ingSourcesInput" min="1" max="100" value="12" oninput="recalcIngestion()" />
+          <div class="q-hint">ERP, CRM, APIs, SQL databases, SaaS apps.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Active Rows / Month (MAR) <span class="q-val"><span id="ingRowsOut">50</span>M</span></label>
+          <input type="range" id="ingRowsInput" min="1" max="1000" step="5" value="50" oninput="recalcIngestion()" />
+          <div class="q-hint">Millions of new/updated rows per month.</div>
+        </div>
+
+        <div class="card-input">
+          <label>Sync Frequency</label>
+          <select id="ingSyncSelect" onchange="recalcIngestion()">
+            <option value="0.85">Daily Batch (1x per day)</option>
+            <option value="1.0" selected>Hourly</option>
+            <option value="1.35">Every 5–15 min (Near Real-Time)</option>
+            <option value="1.75">Streaming / CDC</option>
+          </select>
+        </div>
+
+        <div class="card-input">
+          <label>Transformation Complexity</label>
+          <select id="ingComplexitySelect" onchange="recalcIngestion()">
+            <option value="0.9">Low (Extract & Load / ELT)</option>
+            <option value="1.0" selected>Medium (CDC + basic cleansing)</option>
+            <option value="1.25">High (Complex rules / PII masking)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">Ingestion Tools Comparison (Estimated Monthly Range)</div>
+      <div class="results-grid" id="ingestionResults"></div>
+    </section>
+
+    <!-- ======================= TAB 3: DYNAMIC DISCOVERY ======================= -->
+    <section id="tab-discovery" class="tab-panel">
+      <div class="discovery-controls">
+        <div>
+          <strong style="font-size:0.86rem;">Select Scope:</strong>
+          <div class="checkbox-group">
+            <label class="check-pill"><input type="checkbox" id="scopeData" checked onchange="renderDiscovery()"> Data Platform</label>
+            <label class="check-pill"><input type="checkbox" id="scopeBi" checked onchange="renderDiscovery()"> BI & Analytics</label>
+            <label class="check-pill"><input type="checkbox" id="scopeAi" onchange="renderDiscovery()"> AI & GenAI</label>
+          </div>
+        </div>
+        <div>
+          <strong style="font-size:0.86rem;">Detail Level:</strong>
+          <select id="depthSelect" style="margin-top:0.35rem;" onchange="renderDiscovery()">
+            <option value="essential">Essential (minimum for initial sizing)</option>
+            <option value="extended" selected>Extended (Essential + scope refinement)</option>
+            <option value="deep">Technical Deep Dive (for IT & architects)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="discoveryList"></div>
+
+      <div class="summary-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+          <strong style="font-size:0.9rem;">Questions & Notes Summary</strong>
+          <button class="btn-outline" onclick="copyDiscoverySummary()">Copy Summary</button>
+        </div>
+        <textarea id="discoverySummary" rows="5" readonly></textarea>
+      </div>
+    </section>
 
     <footer id="disclaimerFooter"></footer>
   </div>
 
   <script>
-    // =====================================================================
-    // GITHUB REPO CONFIGURATION (Replace with your details)
-    // =====================================================================
     const GITHUB_CONFIG = {
       owner: "gospodinov94",
       repo: "cloud-cost-estimator",
@@ -402,16 +661,40 @@
 
     const CONFIG = JSON.parse(document.getElementById("pricing-config").textContent);
 
+    const DISCOVERY_QUESTIONS = [
+      // Essential - Data Platform
+      { id: "d1", level: "essential", scopes: ["data"], text: "How many data sources do you have (ERP, CRM, SQL, APIs, files)?" },
+      { id: "d2", level: "essential", scopes: ["data"], text: "What is the estimated raw data volume (GB/TB) and annual growth rate?" },
+      { id: "d3", level: "essential", scopes: ["data"], text: "How frequently should data be refreshed (daily, hourly, real-time)?" },
+      // Essential - BI
+      { id: "b1", level: "essential", scopes: ["bi"], text: "How many active users will consume reports and dashboards?" },
+      { id: "b2", level: "essential", scopes: ["bi"], text: "Which BI tools are currently in use (Power BI, Tableau, Looker, Qlik)?" },
+      // Essential - AI
+      { id: "a1", level: "essential", scopes: ["ai"], text: "What AI/GenAI use cases are you targeting (RAG chatbot, forecasting, classification)?" },
+      { id: "a2", level: "essential", scopes: ["ai"], text: "What types of data will be used (structured tables, PDFs, emails)?" },
+
+      // Extended
+      { id: "d4", level: "extended", scopes: ["data"], text: "Is a Medallion architecture (Bronze / Silver / Gold) required, and what are your Time Travel / retention policies?" },
+      { id: "d5", level: "extended", scopes: ["data"], text: "How many environments do you need (DEV, QA, PROD)?" },
+      { id: "b3", level: "extended", scopes: ["bi"], text: "Do you require Row-Level Security (RLS) and department/client-level access isolation?" },
+      { id: "a3", level: "extended", scopes: ["ai"], text: "What is the expected number of daily AI users and queries/requests?" },
+      { id: "c1", level: "extended", scopes: ["data", "bi", "ai"], text: "Do you have a preferred cloud provider (Azure, AWS, GCP) or regulatory/data residency requirements?" },
+
+      // Technical Deep Dive
+      { id: "d6", level: "deep", scopes: ["data"], text: "Do source systems support CDC (Change Data Capture), or only full reloads / watermark timestamps?" },
+      { id: "d7", level: "deep", scopes: ["data"], text: "Are Private Endpoints, VNet peering, customer-managed keys (CMK), and CI/CD (GitOps) required?" },
+      { id: "b4", level: "deep", scopes: ["bi"], text: "What are the target query response SLAs and peak concurrency expectations?" },
+      { id: "a4", level: "deep", scopes: ["ai"], text: "Must models run inside your isolated tenant/VPC, and what is the evaluation & guardrails strategy?" }
+    ];
+
+    const discoveryAnswers = {};
+
     function formatLastUpdated(raw) {
       if (!raw) return "Unknown";
       const parsed = new Date(raw);
       if (!Number.isNaN(parsed.getTime()) && raw.includes("T")) {
         return parsed.toLocaleString(undefined, {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
+          year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
         });
       }
       return raw;
@@ -422,26 +705,245 @@
       document.getElementById("appSubtitle").textContent = CONFIG.meta.subtitle;
       document.getElementById("lastUpdatedBadge").textContent = `Rates: ${formatLastUpdated(CONFIG.meta.lastUpdated)}`;
       document.getElementById("disclaimerFooter").textContent =
-        `*Directional estimates in ${CONFIG.meta.currencySymbol} (${CONFIG.meta.regionLabel}) assuming ${CONFIG.meta.workingDaysPerMonth} active business days/month. Actual spend depends on auto-suspend settings, data egress, and negotiated enterprise agreements.`;
+        `*Directional estimates in ${CONFIG.meta.currencySymbol} (${CONFIG.meta.regionLabel}) assuming ${CONFIG.meta.workingDaysPerMonth} active business days/month. Actual spend depends on negotiated discounts, data egress, and auto-suspend policies.`;
 
       populateSelect("sizeSelect", CONFIG.questions.sizes, "medium");
       populateSelect("workloadSelect", CONFIG.questions.workloads, "etl");
       populateSelect("commitmentSelect", CONFIG.questions.commitments, "payg");
 
-      setupAdminMode();
-      recalculate();
+      recalcPlatform();
+      recalcIngestion();
+      renderDiscovery();
     }
 
-    function setupAdminMode() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("admin") === "true" || localStorage.getItem("gh_admin_token")) {
-        document.getElementById("adminRefreshBtn").style.display = "inline-block";
-      }
-      document.addEventListener("keydown", (e) => {
-        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
-          document.getElementById("adminRefreshBtn").style.display = "inline-block";
-        }
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${name}`).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function applyOrgPreset(preset) {
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.preset === preset);
       });
+      if (preset === "small") {
+        document.getElementById("rawTbInput").value = 3;
+        document.getElementById("medallionSelect").value = "1.8";
+        document.getElementById("envSelect").value = "2";
+        document.getElementById("retentionSelect").value = "1.05";
+        document.getElementById("freqSelect").value = "0.8";
+        document.getElementById("hoursInput").value = 4;
+        document.getElementById("devsInput").value = 2;
+        document.getElementById("usersInput").value = 15;
+        document.getElementById("sizeSelect").value = "small";
+      } else if (preset === "medium") {
+        document.getElementById("rawTbInput").value = 10;
+        document.getElementById("medallionSelect").value = "2.5";
+        document.getElementById("envSelect").value = "3";
+        document.getElementById("retentionSelect").value = "1.2";
+        document.getElementById("freqSelect").value = "1.0";
+        document.getElementById("hoursInput").value = 6;
+        document.getElementById("devsInput").value = 4;
+        document.getElementById("usersInput").value = 35;
+        document.getElementById("sizeSelect").value = "medium";
+      } else {
+        document.getElementById("rawTbInput").value = 60;
+        document.getElementById("medallionSelect").value = "2.5";
+        document.getElementById("envSelect").value = "3";
+        document.getElementById("retentionSelect").value = "1.45";
+        document.getElementById("freqSelect").value = "1.4";
+        document.getElementById("hoursInput").value = 12;
+        document.getElementById("devsInput").value = 12;
+        document.getElementById("usersInput").value = 250;
+        document.getElementById("sizeSelect").value = "large";
+      }
+      recalcPlatform();
+    }
+
+    function populateSelect(elementId, items, defaultId) {
+      const el = document.getElementById(elementId);
+      el.innerHTML = items.map(item =>
+        `<option value="${item.id}" ${item.id === defaultId ? "selected" : ""}>${item.label}</option>`
+      ).join("");
+    }
+
+    function recalcPlatform() {
+      const rawTb = Number(document.getElementById("rawTbInput").value);
+      const medallionMult = Number(document.getElementById("medallionSelect").value);
+      const envCount = Number(document.getElementById("envSelect").value);
+      const retentionMult = Number(document.getElementById("retentionSelect").value);
+      const freqMult = Number(document.getElementById("freqSelect").value);
+      const hrsPerDay = Number(document.getElementById("hoursInput").value);
+      const devs = Number(document.getElementById("devsInput").value);
+      const users = Number(document.getElementById("usersInput").value);
+      const sizeId = document.getElementById("sizeSelect").value;
+      const workloadId = document.getElementById("workloadSelect").value;
+      const commitmentId = document.getElementById("commitmentSelect").value;
+
+      document.getElementById("rawTbOut").textContent = rawTb;
+      document.getElementById("hoursOut").textContent = hrsPerDay;
+      document.getElementById("devsOut").textContent = devs;
+      document.getElementById("usersOut").textContent = users;
+
+      const envStorageMult = envCount === 1 ? 1.0 : envCount === 2 ? 1.25 : 1.5;
+      const envComputeMult = envCount === 1 ? 1.0 : envCount === 2 ? 1.2 : 1.35;
+      const effectiveTb = rawTb * medallionMult * retentionMult * envStorageMult;
+      const devComputeFactor = 1 + (devs * 0.03);
+      const monthlyHours = hrsPerDay * CONFIG.meta.workingDaysPerMonth;
+
+      const workload = CONFIG.questions.workloads.find(w => w.id === workloadId);
+      const isReserved = commitmentId === "reserved";
+      const sym = CONFIG.meta.currencySymbol;
+      const multMap = { databricks: workload.dbMult, snowflake: workload.sfMult, fabric: workload.fbMult };
+
+      const results = Object.entries(CONFIG.vendors).map(([key, vendor]) => {
+        const tier = vendor.tiers[sizeId];
+        const discount = isReserved ? vendor.reservedDiscount : 1.0;
+        const compute = Math.round(tier.hourlyCompute * monthlyHours * freqMult * envComputeMult * devComputeFactor * multMap[key] * discount);
+        const storage = Math.round(effectiveTb * vendor.storagePerTB);
+        const seatRate = vendor.userSeatMonthly ?? 0;
+        const userCost = Math.round(users * seatRate);
+        const total = compute + storage + userCost;
+        const minEst = Math.round(total * 0.85);
+        const maxEst = Math.round(total * 1.25);
+        return { key, name: vendor.name, sku: tier.sku, compute, storage, userCost, total, minEst, maxEst };
+      });
+
+      const minTotal = Math.min(...results.map(r => r.total));
+
+      document.getElementById("platformResults").innerHTML = results.map(r => {
+        const isBest = r.total === minTotal;
+        const cPct = r.total > 0 ? Math.round((r.compute / r.total) * 100) : 0;
+        const sPct = r.total > 0 ? Math.round((r.storage / r.total) * 100) : 0;
+        const uPct = Math.max(0, 100 - cPct - sPct);
+
+        return `
+          <div class="vendor-card ${isBest ? "best-fit" : ""}">
+            <span class="best-badge">Lowest Estimate</span>
+            <div class="vendor-name">${r.name}</div>
+            <div class="vendor-sku">${r.sku}</div>
+            <div class="price-total">${sym}${r.total.toLocaleString()}<span style="font-size:0.95rem;font-weight:500;color:var(--muted)">/mo</span></div>
+            <div class="price-range">Range: ${sym}${r.minEst.toLocaleString()} – ${sym}${r.maxEst.toLocaleString()} / mo</div>
+            <div class="breakdown">
+              <div class="b-row"><span>Compute</span><strong>${sym}${r.compute.toLocaleString()}</strong></div>
+              <div class="b-row"><span>Storage (${effectiveTb.toFixed(1)} TB eff.)</span><strong>${sym}${r.storage.toLocaleString()}</strong></div>
+              <div class="b-row"><span>Users (${users})</span><strong>${sym}${r.userCost.toLocaleString()}</strong></div>
+              <div class="bar-wrap">
+                <div class="bar-compute" style="width:${cPct}%"></div>
+                <div class="bar-storage" style="width:${sPct}%"></div>
+                <div class="bar-users" style="width:${uPct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function recalcIngestion() {
+      const sources = Number(document.getElementById("ingSourcesInput").value);
+      const rowsM = Number(document.getElementById("ingRowsInput").value);
+      const syncMult = Number(document.getElementById("ingSyncSelect").value);
+      const compMult = Number(document.getElementById("ingComplexitySelect").value);
+      const sym = CONFIG.meta.currencySymbol;
+
+      document.getElementById("ingSourcesOut").textContent = sources;
+      document.getElementById("ingRowsOut").textContent = rowsM;
+
+      const tools = CONFIG.ingestionTools || [];
+      const results = tools.map(t => {
+        const raw = (t.baseMonthly + sources * t.perConnector + rowsM * t.perMillionRows) * syncMult * compMult;
+        const total = Math.round(raw);
+        return {
+          ...t,
+          total,
+          minEst: Math.round(total * 0.8),
+          maxEst: Math.round(total * 1.3)
+        };
+      });
+
+      const minTotal = Math.min(...results.map(r => r.total));
+
+      document.getElementById("ingestionResults").innerHTML = results.map(r => `
+        <div class="vendor-card ${r.total === minTotal ? "best-fit" : ""}">
+          <span class="best-badge">Most Cost-Effective</span>
+          <div class="vendor-name">${r.name}</div>
+          <div class="vendor-sku">${r.model}</div>
+          <div class="price-total">${sym}${r.total.toLocaleString()}<span style="font-size:0.95rem;font-weight:500;color:var(--muted)">/mo</span></div>
+          <div class="price-range">Range: ${sym}${r.minEst.toLocaleString()} – ${sym}${r.maxEst.toLocaleString()} / mo</div>
+          <div class="breakdown">
+            <div style="color:var(--muted);">${r.maintenanceNote}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDiscovery() {
+      const activeScopes = [];
+      if (document.getElementById("scopeData").checked) activeScopes.push("data");
+      if (document.getElementById("scopeBi").checked) activeScopes.push("bi");
+      if (document.getElementById("scopeAi").checked) activeScopes.push("ai");
+
+      const depth = document.getElementById("depthSelect").value;
+      const allowedLevels = depth === "essential" ? ["essential"]
+        : depth === "extended" ? ["essential", "extended"]
+        : ["essential", "extended", "deep"];
+
+      const filtered = DISCOVERY_QUESTIONS.filter(q =>
+        allowedLevels.includes(q.level) && q.scopes.some(s => activeScopes.includes(s))
+      );
+
+      document.getElementById("discoveryList").innerHTML = filtered.length
+        ? filtered.map(q => {
+            const levelClass = q.level === "essential" ? "tag-essential" : q.level === "extended" ? "tag-extended" : "tag-deep";
+            const savedVal = discoveryAnswers[q.id] || "";
+            return `
+              <div class="q-item">
+                <div class="q-item-header">
+                  <span class="q-item-title">${q.text}</span>
+                  <div class="q-tags">
+                    <span class="tag ${levelClass}">${q.level}</span>
+                    ${q.scopes.map(s => `<span class="tag">${s.toUpperCase()}</span>`).join("")}
+                  </div>
+                </div>
+                <input type="text" placeholder="Notes / client answer..." value="${savedVal.replace(/"/g, '&quot;')}" oninput="saveDiscoveryAnswer('${q.id}', this.value)" />
+              </div>
+            `;
+          }).join("")
+        : `<p style="color:var(--muted);">Select at least one scope (Data Platform, BI, or AI) to view questions.</p>`;
+
+      updateDiscoverySummary(filtered);
+    }
+
+    function saveDiscoveryAnswer(id, val) {
+      discoveryAnswers[id] = val;
+      renderSummaryOnly();
+    }
+
+    function renderSummaryOnly() {
+      const activeScopes = [];
+      if (document.getElementById("scopeData").checked) activeScopes.push("data");
+      if (document.getElementById("scopeBi").checked) activeScopes.push("bi");
+      if (document.getElementById("scopeAi").checked) activeScopes.push("ai");
+      const depth = document.getElementById("depthSelect").value;
+      const allowedLevels = depth === "essential" ? ["essential"]
+        : depth === "extended" ? ["essential", "extended"]
+        : ["essential", "extended", "deep"];
+      const filtered = DISCOVERY_QUESTIONS.filter(q =>
+        allowedLevels.includes(q.level) && q.scopes.some(s => activeScopes.includes(s))
+      );
+      updateDiscoverySummary(filtered);
+    }
+
+    function updateDiscoverySummary(filtered) {
+      const lines = filtered.map((q, idx) => `${idx + 1}. [${q.level.toUpperCase()}] ${q.text}\n   Answer: ${discoveryAnswers[q.id] || "(not filled in)"}`);
+      document.getElementById("discoverySummary").value = lines.join("\n");
+    }
+
+    async function copyDiscoverySummary() {
+      const text = document.getElementById("discoverySummary").value;
+      await navigator.clipboard.writeText(text);
+      alert("Summary copied to clipboard.");
     }
 
     async function triggerPricingRefresh() {
@@ -485,71 +987,6 @@
         btn.disabled = false;
         btn.textContent = originalText;
       }
-    }
-
-    function populateSelect(elementId, items, defaultId) {
-      const el = document.getElementById(elementId);
-      el.innerHTML = items.map(item =>
-        `<option value="${item.id}" ${item.id === defaultId ? "selected" : ""}>${item.label}</option>`
-      ).join("");
-    }
-
-    function recalculate() {
-      const tb = Number(document.getElementById("storageInput").value);
-      const hrsPerDay = Number(document.getElementById("hoursInput").value);
-      const sizeId = document.getElementById("sizeSelect").value;
-      const workloadId = document.getElementById("workloadSelect").value;
-      const commitmentId = document.getElementById("commitmentSelect").value;
-
-      document.getElementById("storageOut").textContent = tb;
-      document.getElementById("hoursOut").textContent = hrsPerDay;
-
-      const workload = CONFIG.questions.workloads.find(w => w.id === workloadId);
-      const isReserved = commitmentId === "reserved";
-      const monthlyHours = hrsPerDay * CONFIG.meta.workingDaysPerMonth;
-      const sym = CONFIG.meta.currencySymbol;
-
-      const multMap = {
-        databricks: workload.dbMult,
-        snowflake: workload.sfMult,
-        fabric: workload.fbMult
-      };
-
-      const results = Object.entries(CONFIG.vendors).map(([key, vendor]) => {
-        const tier = vendor.tiers[sizeId];
-        const discount = isReserved ? vendor.reservedDiscount : 1.0;
-        const compute = Math.round(tier.hourlyCompute * monthlyHours * multMap[key] * discount);
-        const storage = Math.round(tb * vendor.storagePerTB);
-        const total = compute + storage;
-
-        return { key, name: vendor.name, sku: tier.sku, compute, storage, total };
-      });
-
-      const minTotal = Math.min(...results.map(r => r.total));
-
-      document.getElementById("resultsGrid").innerHTML = results.map(r => {
-        const isBest = r.total === minTotal;
-        const computePct = r.total > 0 ? Math.round((r.compute / r.total) * 100) : 0;
-        const storagePct = 100 - computePct;
-
-        return `
-          <div class="vendor-card ${isBest ? "best-fit" : ""}">
-            <span class="best-badge">Lowest Estimated Cost</span>
-            <div class="vendor-name">${r.name}</div>
-            <div class="vendor-sku">${r.sku}</div>
-            <div class="price-total">${sym}${r.total.toLocaleString()}<span style="font-size:1rem;font-weight:500;color:var(--muted)">/mo</span></div>
-            <div class="price-annual">~${sym}${(r.total * 12).toLocaleString()} estimated / year</div>
-            <div class="breakdown">
-              <div class="b-row"><span>Compute (${monthlyHours} hrs)</span><strong>${sym}${r.compute.toLocaleString()}</strong></div>
-              <div class="b-row"><span>Storage (${tb} TB)</span><strong>${sym}${r.storage.toLocaleString()}</strong></div>
-              <div class="bar-wrap">
-                <div class="bar-compute" style="width:${computePct}%"></div>
-                <div class="bar-storage" style="width:${storagePct}%"></div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
     }
 
     init();
