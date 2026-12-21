@@ -1010,6 +1010,7 @@
         id: "b2",
         level: "essential",
         scopes: ["bi"],
+        multiSelect: true,
         text: "Which BI tools are currently in use (Power BI, Tableau, Looker, Qlik)?",
         options: [
           "Power BI",
@@ -1018,7 +1019,7 @@
           "Qlik",
           "Excel / legacy SSRS / no formal BI tool"
         ],
-        placeholder: "e.g. Power BI Pro, migrating from Excel & legacy SSRS"
+        placeholder: "e.g. MicroStrategy, SAP BusinessObjects, Metabase..."
       },
       // Essential - AI
       {
@@ -1183,7 +1184,7 @@
       }
     ];
 
-    // Tracks dropdown selection ("", option text, or CUSTOM_OPTION_VALUE) and custom typed text per question
+    // Tracks dropdown selection (string) or multiselect (array), plus custom typed text per question
     const discoverySelections = {};
     const discoveryCustomTexts = {};
     const discoveryAnswers = {};
@@ -1463,11 +1464,60 @@
       document.getElementById("discoveryList").innerHTML = filtered.length
         ? filtered.map(q => {
             const levelClass = q.level === "essential" ? "tag-essential" : q.level === "extended" ? "tag-extended" : "tag-deep";
-            const selectedVal = discoverySelections[q.id] || "";
             const customVal = discoveryCustomTexts[q.id] || "";
-            const showCustom = selectedVal === CUSTOM_OPTION_VALUE;
             const placeholder = escapeAttr(q.placeholder || "Type custom answer...");
 
+            if (q.multiSelect) {
+              const selectedArr = Array.isArray(discoverySelections[q.id]) ? discoverySelections[q.id] : [];
+              const showCustom = selectedArr.includes(CUSTOM_OPTION_VALUE);
+              const checkboxesHtml = (q.options || []).map(opt => `
+                <label class="check-pill">
+                  <input
+                    type="checkbox"
+                    value="${escapeAttr(opt)}"
+                    ${selectedArr.includes(opt) ? "checked" : ""}
+                    onchange="handleDiscoveryMultiSelect('${q.id}', this.value, this.checked)"
+                  />
+                  ${escapeAttr(opt)}
+                </label>
+              `).join("");
+
+              return `
+                <div class="q-item">
+                  <div class="q-item-header">
+                    <span class="q-item-title">${escapeAttr(q.text)}</span>
+                    <div class="q-tags">
+                      <span class="tag ${levelClass}">${q.level}</span>
+                      ${q.scopes.map(s => `<span class="tag">${s.toUpperCase()}</span>`).join("")}
+                    </div>
+                  </div>
+                  <div class="checkbox-group">
+                    ${checkboxesHtml}
+                    <label class="check-pill">
+                      <input
+                        type="checkbox"
+                        value="${CUSTOM_OPTION_VALUE}"
+                        ${showCustom ? "checked" : ""}
+                        onchange="handleDiscoveryMultiSelect('${q.id}', this.value, this.checked)"
+                      />
+                      Other (specify)...
+                    </label>
+                  </div>
+                  <input
+                    type="text"
+                    id="custom-input-${q.id}"
+                    class="q-custom-input"
+                    style="display:${showCustom ? "block" : "none"};"
+                    placeholder="${placeholder}"
+                    value="${escapeAttr(customVal)}"
+                    oninput="saveDiscoveryCustomText('${q.id}', this.value)"
+                  />
+                </div>
+              `;
+            }
+
+            const selectedVal = discoverySelections[q.id] || "";
+            const showCustom = selectedVal === CUSTOM_OPTION_VALUE;
             const optionsHtml = (q.options || []).map(opt =>
               `<option value="${escapeAttr(opt)}" ${selectedVal === opt ? "selected" : ""}>${escapeAttr(opt)}</option>`
             ).join("");
@@ -1522,9 +1572,39 @@
       updateDiscoverySummary(filtered);
     }
 
+    function updateMultiSelectAnswer(id) {
+      const selectedArr = Array.isArray(discoverySelections[id]) ? discoverySelections[id] : [];
+      const parts = selectedArr.filter(v => v !== CUSTOM_OPTION_VALUE);
+      if (selectedArr.includes(CUSTOM_OPTION_VALUE)) {
+        const custom = (discoveryCustomTexts[id] || "").trim();
+        if (custom) parts.push(custom);
+      }
+      discoveryAnswers[id] = parts.join(", ");
+    }
+
+    function handleDiscoveryMultiSelect(id, val, isChecked) {
+      if (!Array.isArray(discoverySelections[id])) discoverySelections[id] = [];
+      const arr = discoverySelections[id];
+      const idx = arr.indexOf(val);
+      if (isChecked && idx === -1) arr.push(val);
+      if (!isChecked && idx !== -1) arr.splice(idx, 1);
+
+      const customEl = document.getElementById(`custom-input-${id}`);
+      if (val === CUSTOM_OPTION_VALUE && customEl) {
+        customEl.style.display = isChecked ? "block" : "none";
+        if (isChecked) customEl.focus();
+      }
+
+      updateMultiSelectAnswer(id);
+      const { filtered } = getFilteredDiscoveryQuestions();
+      updateDiscoverySummary(filtered);
+    }
+
     function saveDiscoveryCustomText(id, val) {
       discoveryCustomTexts[id] = val;
-      if (discoverySelections[id] === CUSTOM_OPTION_VALUE) {
+      if (Array.isArray(discoverySelections[id])) {
+        updateMultiSelectAnswer(id);
+      } else if (discoverySelections[id] === CUSTOM_OPTION_VALUE) {
         discoveryAnswers[id] = val;
       }
       const { filtered } = getFilteredDiscoveryQuestions();
