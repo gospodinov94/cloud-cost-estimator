@@ -6,20 +6,40 @@
   <title>B-EYE Cloud Project Estimator & Discovery Tool</title>
   <style>
     :root {
-      /* B-EYE Brand Palette */
-      --brand-blue: #0099ff;
-      --brand-blue-dark: #007acc;
-      --brand-blue-soft: #e8f5ff;
-      --brand-orange: #ff7a21;
-      --brand-orange-soft: #fff3eb;
+      /* Official B-EYE Brand Color Palette */
+      --beye-blue: #00A6FD;
+      --beye-orange: #FF772B;
 
-      --bg: #f0f6fc;
-      --surface: #ffffff;
-      --border: #d8e5f2;
-      --text: #0f172a;
-      --muted: #5a6b82;
-      --accent: var(--brand-blue);
-      --accent-soft: var(--brand-blue-soft);
+      /* Blue Tints & Shades */
+      --ice-blue: #C0E9FF;
+      --sky-blue: #80D3FF;
+      --azure-blue: #40BDFE;
+      --ocean-blue: #007CBE;
+      --deep-marine: #00527E;
+      --midnight-blue: #00293E;
+
+      /* Orange Tints & Shades */
+      --soft-peach: #FFDECB;
+      --apricot: #FFBC96;
+      --tangerine: #FF9960;
+      --burnt-orange: #BF5920;
+      --warm-chestnut: #7F3B15;
+      --espresso: #3F1D0A;
+
+      /* Neutrals */
+      --pure-white: #FFFFFF;
+      --cloud-grey: #E8E8E8;
+      --mist-grey: #E6E6E6;
+      --slate-grey: #7F7F7F;
+      --charcoal: #404040;
+      --pure-black: #000000;
+
+      /* Semantic UI Mapping */
+      --bg: #F4F9FD;
+      --surface: var(--pure-white);
+      --border: var(--cloud-grey);
+      --text: var(--midnight-blue);
+      --muted: var(--slate-grey);
 
       /* Keep Lowest Estimate Green */
       --green: #16a34a;
@@ -30,7 +50,7 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--charcoal);
       margin: 0;
       padding: 1.5rem 1rem 3rem;
       line-height: 1.5;
@@ -42,9 +62,9 @@
       background: var(--surface);
       border-radius: 16px;
       padding: 2rem;
-      box-shadow: 0 10px 30px rgba(0, 153, 255, 0.08);
-      border: 1px solid var(--border);
-      border-top: 5px solid var(--brand-blue);
+      box-shadow: 0 10px 30px rgba(0, 41, 62, 0.08);
+      border: 1px solid var(--mist-grey);
+      border-top: 5px solid var(--beye-blue);
     }
 
     header {
@@ -53,7 +73,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 1.25rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--cloud-grey);
       padding-bottom: 1.35rem;
       margin-bottom: 1.5rem;
     }
@@ -74,21 +94,21 @@
     .brand-divider {
       width: 2px;
       height: 54px;
-      background: linear-gradient(to bottom, var(--brand-blue), var(--brand-orange));
+      background: linear-gradient(to bottom, var(--beye-blue), var(--beye-orange));
       border-radius: 2px;
     }
 
-    h1 { margin: 0 0 0.15rem; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--text); }
-    .subtitle { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    h1 { margin: 0 0 0.15rem; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--midnight-blue); }
+    .subtitle { margin: 0; color: var(--slate-grey); font-size: 0.9rem; }
 
     .meta-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
     .badge-date {
       font-size: 0.78rem;
-      background: var(--brand-blue-soft);
-      border: 1px solid #b8dfff;
+      background: #EDF8FF;
+      border: 1px solid var(--ice-blue);
       padding: 0.4rem 0.75rem;
       border-radius: 999px;
-      color: var(--brand-blue-dark);
+      color: var(--ocean-blue);
       font-weight: 600;
     }
 
@@ -102,23 +122,24 @@
     }
     button:hover { opacity: 0.92; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--brand-blue); color: #fff; }
-    .btn-primary:hover { background: var(--brand-blue-dark); opacity: 1; }
-    .btn-dark { background: var(--brand-orange); color: #fff; }
-    .btn-outline { background: #fff; color: var(--brand-blue-dark); border: 1px solid #b8dfff; }
-    .btn-outline:hover { background: var(--brand-blue-soft); }
+    .btn-primary { background: var(--beye-blue); color: var(--pure-white); }
+    .btn-primary:hover { background: var(--ocean-blue); opacity: 1; }
+    .btn-dark { background: var(--beye-orange); color: var(--pure-white); }
+    .btn-dark:hover { background: var(--burnt-orange); opacity: 1; }
+    .btn-outline { background: var(--pure-white); color: var(--ocean-blue); border: 1px solid var(--sky-blue); }
+    .btn-outline:hover { background: #EDF8FF; }
 
     /* Tabs */
     .tabs {
       display: flex;
       gap: 0.5rem;
-      border-bottom: 2px solid var(--border);
+      border-bottom: 2px solid var(--cloud-grey);
       margin-bottom: 1.75rem;
       flex-wrap: wrap;
     }
     .tab-btn {
       background: transparent;
-      color: var(--muted);
+      color: var(--slate-grey);
       border-radius: 8px 8px 0 0;
       padding: 0.7rem 1.15rem;
       font-size: 0.92rem;
@@ -126,9 +147,9 @@
       margin-bottom: -2px;
     }
     .tab-btn.active {
-      color: var(--brand-blue-dark);
-      background: var(--brand-blue-soft);
-      border-bottom-color: var(--brand-blue);
+      color: var(--deep-marine);
+      background: #EDF8FF;
+      border-bottom-color: var(--beye-blue);
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -137,7 +158,7 @@
       font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--brand-blue-dark);
+      color: var(--ocean-blue);
       font-weight: 700;
       margin: 0 0 0.9rem;
     }
@@ -149,19 +170,20 @@
       flex-wrap: wrap;
       margin-bottom: 1.25rem;
       align-items: center;
+      color: var(--midnight-blue);
     }
     .preset-btn {
-      background: #f4f9ff;
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #F4FAFF;
+      color: var(--charcoal);
+      border: 1px solid var(--ice-blue);
       padding: 0.45rem 0.95rem;
       border-radius: 999px;
       font-size: 0.82rem;
     }
     .preset-btn.active {
-      background: var(--brand-blue);
-      color: #fff;
-      border-color: var(--brand-blue);
+      background: var(--beye-blue);
+      color: var(--pure-white);
+      border-color: var(--beye-blue);
     }
 
     .grid {
@@ -172,8 +194,8 @@
     }
 
     .card-input {
-      background: #f7fbff;
-      border: 1px solid var(--border);
+      background: #F7FBFF;
+      border: 1px solid var(--cloud-grey);
       border-radius: 12px;
       padding: 1rem;
     }
@@ -184,24 +206,71 @@
       font-size: 0.86rem;
       margin-bottom: 0.5rem;
       gap: 0.5rem;
+      color: var(--midnight-blue);
     }
-    .q-val { color: var(--brand-orange); font-weight: 700; white-space: nowrap; }
-    .q-hint { font-size: 0.76rem; color: var(--muted); margin-top: 0.35rem; }
+    .q-val { color: var(--beye-orange); font-weight: 700; white-space: nowrap; }
+    .q-hint { font-size: 0.76rem; color: var(--slate-grey); margin-top: 0.35rem; }
 
-    input[type="range"] { width: 100%; accent-color: var(--brand-blue); cursor: pointer; }
+    /* Sliders: B-EYE Blue fill (left) & Mist Grey track (right) */
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--beye-blue);
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: var(--mist-grey);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--beye-blue);
+      margin-top: -5px;
+      border: 2px solid var(--pure-white);
+      box-shadow: 0 1px 3px rgba(0, 41, 62, 0.25);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      background: var(--mist-grey);
+      border-radius: 999px;
+    }
+    input[type="range"]::-moz-range-progress {
+      height: 6px;
+      background: var(--beye-blue);
+      border-radius: 999px;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--beye-blue);
+      border: 2px solid var(--pure-white);
+      box-shadow: 0 1px 3px rgba(0, 41, 62, 0.25);
+    }
+
     select, input[type="number"], input[type="text"], textarea {
       width: 100%;
       padding: 0.5rem 0.65rem;
       border-radius: 8px;
-      border: 1px solid #c2d8ee;
-      background: #fff;
+      border: 1px solid var(--ice-blue);
+      background: var(--pure-white);
       font-size: 0.88rem;
-      color: var(--text);
+      color: var(--charcoal);
       font-family: inherit;
     }
     select:focus, input[type="text"]:focus, textarea:focus {
-      outline: 2px solid var(--brand-blue-soft);
-      border-color: var(--brand-blue);
+      outline: 2px solid var(--ice-blue);
+      border-color: var(--beye-blue);
     }
 
     .checkbox-group {
@@ -214,15 +283,15 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      background: #fff;
-      border: 1px solid var(--border);
+      background: var(--pure-white);
+      border: 1px solid var(--cloud-grey);
       padding: 0.4rem 0.75rem;
       border-radius: 8px;
       font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
     }
-    .check-pill input[type="checkbox"] { accent-color: var(--brand-blue); }
+    .check-pill input[type="checkbox"] { accent-color: var(--beye-blue); }
 
     /* Results */
     .results-grid {
@@ -232,11 +301,11 @@
       margin-bottom: 1.5rem;
     }
     .vendor-card {
-      border: 2px solid var(--border);
+      border: 2px solid var(--cloud-grey);
       border-radius: 14px;
       padding: 1.35rem;
       position: relative;
-      background: #fff;
+      background: var(--pure-white);
     }
     .vendor-card.best-fit {
       border-color: var(--green);
@@ -248,7 +317,7 @@
       top: -11px;
       right: 14px;
       background: var(--green);
-      color: #fff;
+      color: var(--pure-white);
       font-size: 0.72rem;
       font-weight: 700;
       padding: 0.15rem 0.6rem;
@@ -256,36 +325,36 @@
     }
     .vendor-card.best-fit .best-badge { display: inline-block; }
 
-    .vendor-name { font-size: 1.12rem; font-weight: 700; margin: 0 0 0.15rem; }
-    .vendor-sku { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.8rem; min-height: 1.2em; }
-    .price-total { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
-    .price-range { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.9rem; }
+    .vendor-name { font-size: 1.12rem; font-weight: 700; margin: 0 0 0.15rem; color: var(--midnight-blue); }
+    .vendor-sku { font-size: 0.78rem; color: var(--slate-grey); margin-bottom: 0.8rem; min-height: 1.2em; }
+    .price-total { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; color: var(--midnight-blue); }
+    .price-range { font-size: 0.8rem; color: var(--slate-grey); margin-bottom: 0.9rem; }
 
     .breakdown {
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--cloud-grey);
       padding-top: 0.75rem;
       font-size: 0.82rem;
     }
     .b-row { display: flex; justify-content: space-between; margin-bottom: 0.3rem; }
-    .bar-wrap { height: 8px; background: #e6f0fa; border-radius: 999px; overflow: hidden; display: flex; margin-top: 0.55rem; }
-    .bar-compute { background: var(--brand-blue); height: 100%; }
-    .bar-storage { background: #7ab8e8; height: 100%; }
-    .bar-users { background: var(--brand-orange); height: 100%; }
+    .bar-wrap { height: 8px; background: var(--mist-grey); border-radius: 999px; overflow: hidden; display: flex; margin-top: 0.55rem; }
+    .bar-compute { background: var(--beye-blue); height: 100%; }
+    .bar-storage { background: var(--sky-blue); height: 100%; }
+    .bar-users { background: var(--beye-orange); height: 100%; }
 
     .legend {
       display: flex;
       gap: 1.1rem;
       flex-wrap: wrap;
       font-size: 0.78rem;
-      color: var(--muted);
+      color: var(--slate-grey);
       margin-bottom: 1rem;
     }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
 
     /* Discovery */
     .discovery-controls {
-      background: #f7fbff;
-      border: 1px solid var(--border);
+      background: #F7FBFF;
+      border: 1px solid var(--cloud-grey);
       border-radius: 12px;
       padding: 1.1rem;
       margin-bottom: 1.5rem;
@@ -294,12 +363,12 @@
       gap: 1rem;
     }
     .q-item {
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--brand-blue);
+      border: 1px solid var(--cloud-grey);
+      border-left: 4px solid var(--beye-blue);
       border-radius: 10px;
       padding: 0.95rem 1rem;
       margin-bottom: 0.75rem;
-      background: #fff;
+      background: var(--pure-white);
     }
     .q-item-header {
       display: flex;
@@ -309,34 +378,34 @@
       margin-bottom: 0.45rem;
       flex-wrap: wrap;
     }
-    .q-item-title { font-weight: 600; font-size: 0.92rem; }
+    .q-item-title { font-weight: 600; font-size: 0.92rem; color: var(--midnight-blue); }
     .q-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; }
     .tag {
       font-size: 0.7rem;
       font-weight: 700;
       padding: 0.15rem 0.5rem;
       border-radius: 999px;
-      background: #eef4fa;
-      color: #475569;
+      background: var(--cloud-grey);
+      color: var(--charcoal);
     }
-    .tag-essential { background: var(--brand-blue-soft); color: var(--brand-blue-dark); }
-    .tag-extended { background: var(--brand-orange-soft); color: #c4540a; }
-    .tag-deep { background: #e0f2fe; color: #0369a1; }
+    .tag-essential { background: var(--ice-blue); color: var(--deep-marine); }
+    .tag-extended { background: var(--soft-peach); color: var(--warm-chestnut); }
+    .tag-deep { background: var(--sky-blue); color: var(--midnight-blue); }
 
     .summary-box {
-      background: #f7fbff;
-      border: 1px solid var(--border);
+      background: #F7FBFF;
+      border: 1px solid var(--cloud-grey);
       border-radius: 12px;
       padding: 1rem;
       margin-top: 1.5rem;
     }
 
     footer {
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--cloud-grey);
       padding-top: 1rem;
       margin-top: 1.75rem;
       font-size: 0.78rem;
-      color: var(--muted);
+      color: var(--slate-grey);
     }
 
     @media (max-width: 720px) {
@@ -345,7 +414,7 @@
     }
 
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: var(--pure-white); padding: 0; }
       .container { box-shadow: none; border: none; border-top: none; padding: 0; }
       .tabs, button { display: none !important; }
       .tab-panel { display: block !important; page-break-after: always; }
@@ -362,7 +431,7 @@
     "meta": {
       "title": "Cloud Project Estimator & Discovery",
       "subtitle": "Data Platform TCO, Data Ingestion comparison & Dynamic Discovery Questionnaire",
-      "lastUpdated": "2026-12-21T09:33:00Z",
+      "lastUpdated": "2026-12-21T12:20:00Z",
       "regionLabel": "US East / Standard Enterprise Rates",
       "currencySymbol": "$",
       "workingDaysPerMonth": 22
@@ -589,9 +658,9 @@
 
       <div class="section-title">Estimated Monthly Cost (with Min–Max Complexity Range)</div>
       <div class="legend">
-        <span><span class="dot" style="background: var(--brand-blue);"></span>Compute</span>
-        <span><span class="dot" style="background: #7ab8e8;"></span>Storage (incl. Medallion & Retention)</span>
-        <span><span class="dot" style="background: var(--brand-orange);"></span>Licensing / Users</span>
+        <span><span class="dot" style="background: var(--beye-blue);"></span>Compute</span>
+        <span><span class="dot" style="background: var(--sky-blue);"></span>Storage (incl. Medallion & Retention)</span>
+        <span><span class="dot" style="background: var(--beye-orange);"></span>Licensing / Users</span>
       </div>
       <div class="results-grid" id="platformResults"></div>
     </section>
@@ -639,7 +708,7 @@
     <section id="tab-discovery" class="tab-panel">
       <div class="discovery-controls">
         <div>
-          <strong style="font-size:0.86rem;">Select Scope:</strong>
+          <strong style="font-size:0.86rem; color: var(--midnight-blue);">Select Scope:</strong>
           <div class="checkbox-group">
             <label class="check-pill"><input type="checkbox" id="scopeData" checked onchange="renderDiscovery()"> Data Platform</label>
             <label class="check-pill"><input type="checkbox" id="scopeBi" checked onchange="renderDiscovery()"> BI & Analytics</label>
@@ -647,7 +716,7 @@
           </div>
         </div>
         <div>
-          <strong style="font-size:0.86rem;">Detail Level:</strong>
+          <strong style="font-size:0.86rem; color: var(--midnight-blue);">Detail Level:</strong>
           <select id="depthSelect" style="margin-top:0.35rem;" onchange="renderDiscovery()">
             <option value="essential">Essential (minimum for initial sizing)</option>
             <option value="extended" selected>Extended (Essential + scope refinement)</option>
@@ -660,7 +729,7 @@
 
       <div class="summary-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
-          <strong style="font-size:0.9rem;">Questions & Notes Summary</strong>
+          <strong style="font-size:0.9rem; color: var(--midnight-blue);">Questions & Notes Summary</strong>
           <button class="btn-outline" onclick="copyDiscoverySummary()">Copy Summary</button>
         </div>
         <textarea id="discoverySummary" rows="5" readonly></textarea>
@@ -708,6 +777,16 @@
 
     const discoveryAnswers = {};
 
+    function updateSliderFill() {
+      document.querySelectorAll('input[type="range"]').forEach(slider => {
+        const min = Number(slider.min) || 0;
+        const max = Number(slider.max) || 100;
+        const val = Number(slider.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        slider.style.background = `linear-gradient(to right, var(--beye-blue) ${pct}%, var(--mist-grey) ${pct}%)`;
+      });
+    }
+
     function formatLastUpdated(raw) {
       if (!raw) return "Unknown";
       const parsed = new Date(raw);
@@ -733,6 +812,7 @@
       recalcPlatform();
       recalcIngestion();
       renderDiscovery();
+      updateSliderFill();
     }
 
     function switchTab(name, btn) {
@@ -842,7 +922,7 @@
             <span class="best-badge">Lowest Estimate</span>
             <div class="vendor-name">${r.name}</div>
             <div class="vendor-sku">${r.sku}</div>
-            <div class="price-total">${sym}${r.total.toLocaleString()}<span style="font-size:0.95rem;font-weight:500;color:var(--muted)">/mo</span></div>
+            <div class="price-total">${sym}${r.total.toLocaleString()}<span style="font-size:0.95rem;font-weight:500;color:var(--slate-grey)">/mo</span></div>
             <div class="price-range">Range: ${sym}${r.minEst.toLocaleString()} – ${sym}${r.maxEst.toLocaleString()} / mo</div>
             <div class="breakdown">
               <div class="b-row"><span>Compute</span><strong>${sym}${r.compute.toLocaleString()}</strong></div>
@@ -857,6 +937,8 @@
           </div>
         `;
       }).join("");
+
+      updateSliderFill();
     }
 
     function recalcIngestion() {
@@ -888,13 +970,15 @@
           <span class="best-badge">Most Cost-Effective</span>
           <div class="vendor-name">${r.name}</div>
           <div class="vendor-sku">${r.model}</div>
-          <div class="price-total">${sym}${r.total.toLocaleString()}<span style="font-size:0.95rem;font-weight:500;color:var(--muted)">/mo</span></div>
+          <div class="price-total">${sym}${r.total.toLocaleString()}<span style="font-size:0.95rem;font-weight:500;color:var(--slate-grey)">/mo</span></div>
           <div class="price-range">Range: ${sym}${r.minEst.toLocaleString()} – ${sym}${r.maxEst.toLocaleString()} / mo</div>
           <div class="breakdown">
-            <div style="color:var(--muted);">${r.maintenanceNote}</div>
+            <div style="color:var(--slate-grey);">${r.maintenanceNote}</div>
           </div>
         </div>
       `).join("");
+
+      updateSliderFill();
     }
 
     function renderDiscovery() {
@@ -929,7 +1013,7 @@
               </div>
             `;
           }).join("")
-        : `<p style="color:var(--muted);">Select at least one scope (Data Platform, BI, or AI) to view questions.</p>`;
+        : `<p style="color:var(--slate-grey);">Select at least one scope (Data Platform, BI, or AI) to view questions.</p>`;
 
       updateDiscoverySummary(filtered);
     }
