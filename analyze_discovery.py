@@ -66,12 +66,47 @@ def load_payload() -> dict:
     raise ValueError("No DISCOVERY_PAYLOAD env var or input JSON file provided.")
 
 
+def clean_json_text(text: str) -> str:
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    return cleaned
+
+
 def run_analysis(payload: dict) -> dict:
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     prompt = f"{SYSTEM_PROMPT}\n\nClient Discovery Input JSON:\n{json.dumps(payload, indent=2)}"
 
-    # Exact same pattern as update_pricing.py
-    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    # Preferred model first, then any other available flash/pro models from your API key
+    preferred = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
+        "gemini-3.8-flash",
+        "gemini-2.5-pro",
+    ]
+    available = []
+    try:
+        for m in client.models.list():
+            name = m.name.replace("models/", "")
+            methods = (
+                getattr(m, "supported_actions", None)
+                or getattr(m, "supported_generation_methods", [])
+                or []
+            )
+            if "generateContent" in methods and "gemini" in name:
+                available.append(name)
+    except Exception as e:
+        print(f"Warning: Could not list models: {e}")
+
+    models_to_try = [m for m in preferred if not available or m in available]
+    if not models_to_try:
+        models_to_try = preferred
+
     response = None
     last_error = None
 
@@ -90,8 +125,9 @@ def run_analysis(payload: dict) -> dict:
                 break
             except Exception as e:
                 last_error = e
-                print(f"Error with {model_name} on attempt {attempt + 1}: {e}")
-                if "503" in str(e) or "UNAVAILABLE" in str(e) or "429" in str(e):
+                err_str = str(e)
+                print(f"Error with {model_name} on attempt {attempt + 1}: {err_str}")
+                if "503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str:
                     wait_seconds = 5 * (attempt + 1)
                     print(f"Retrying in {wait_seconds} seconds...")
                     time.sleep(wait_seconds)
@@ -103,7 +139,8 @@ def run_analysis(payload: dict) -> dict:
     if response is None:
         raise last_error
 
-    result = json.loads(response.text)
+    raw_text = clean_json_text(response.text)
+    result = json.loads(raw_text)
     result["requestId"] = payload.get("requestId", result.get("requestId", ""))
     result["generatedAt"] = (
         datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
