@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-12-21T13:48:32Z",
+  "summary": "This project entails designing and implementing a robust end-to-end Data & BI solution using a Medallion architecture (Bronze, Silver, Gold) processing 2 TB of daily refreshed SQL data. The delivery includes automated data pipelines, data modeling, secure Power BI reporting with Row-Level Security, and a structured deployment across DEV and PROD environments.",
+  "estimateRange": {
+    "minMDs": 32,
+    "expectedMDs": 45,
+    "maxMDs": 58,
+    "confidence": "High",
+    "rationale": "The requirements are well-defined with a single SQL source, moderate data volume (2 TB), standard Medallion architecture, and Power BI consumption for 15 users with RLS, allowing for a confident and predictable estimation."
+  },
+  "effortBreakdown": [
+    {
+      "phase": "Discovery & Architecture",
+      "activities": [
+        "Requirements refinement and source system analysis",
+        "Target architecture design (Medallion layers and RLS strategy)"
+      ],
+      "roles": [
+        "Principal Solutions Architect",
+        "Data Engineer"
+      ],
+      "minMDs": 4,
+      "expectedMDs": 6,
+      "maxMDs": 8
+    },
+    {
+      "phase": "Data Engineering & Pipeline Development",
+      "activities": [
+        "Setup of DEV and PROD environments",
+        "Ingestion and transformation pipelines for Bronze, Silver, and Gold layers",
+        "Daily orchestration and data quality checks"
+      ],
+      "roles": [
+        "Senior Data Engineer",
+        "Data Engineer"
+      ],
+      "minMDs": 14,
+      "expectedMDs": 20,
+      "maxMDs": 26
+    },
+    {
+      "phase": "BI & Analytics Layer",
+      "activities": [
+        "Semantic model development",
+        "Power BI report and dashboard creation",
+        "Row-Level Security (RLS) implementation and validation"
+      ],
+      "roles": [
+        "BI Developer",
+        "Data Analyst"
+      ],
+      "minMDs": 8,
+      "expectedMDs": 12,
+      "maxMDs": 15
+    },
+    {
+      "phase": "Testing, Deployment & Handover",
+      "activities": [
+        "UAT execution and bug fixing",
+        "Deployment to PROD environment",
+        "Client training and documentation handover"
+      ],
+      "roles": [
+        "Project Manager",
+        "Solutions Architect",
+        "QA Engineer"
+      ],
+      "minMDs": 6,
+      "expectedMDs": 7,
+      "maxMDs": 9
+    }
+  ],
+  "recommendedArchitecture": {
+    "cloudPlatform": "Azure",
+    "corePlatform": "Microsoft Fabric",
+    "ingestion": "Fabric Data Factory / Pipelines",
+    "biLayer": "Power BI",
+    "aiLayer": "N/A",
+    "rationale": "Microsoft Fabric natively supports the required Bronze/Silver/Gold Medallion architecture via OneLake and Lakehouses, integrates seamlessly with SQL sources, and provides robust enterprise-grade Power BI reporting with advanced RLS capabilities."
+  },
+  "assumptions": [
+    "Client will provide timely access and necessary credentials to the source SQL database.",
+    "Network connectivity and firewall rules will allow secure data ingestion from the source to the cloud platform.",
+    "Business logic for transformations and RLS rules will be clearly documented and signed off during the architecture phase.",
+    "User acceptance testing (UAT) will be conducted by designated business stakeholders within agreed timeframes."
+  ],
+  "risksAndDependencies": [
+    {
+      "item": "Source SQL database schema changes during development",
+      "severity": "Medium",
+      "mitigation": "Establish a change management process and implement schema validation checks in early ingestion pipelines."
+    },
+    {
+      "item": "Availability of key business stakeholders for RLS requirement validation",
+      "severity": "Low",
+      "mitigation": "Schedule dedicated workshops early in the BI phase to define user groups and security matrices."
+    }
+  ],
+  "missingInformation": [
+    "What specific type of SQL database is the source (e.g., SQL Server, PostgreSQL, MySQL) and is it hosted on-premises or in the cloud?",
+    "Are there specific performance SLAs required for the daily data refresh and report loading times?"
+  ],
+  "implementationRecommendations": [
+    "Adopt an agile, phased delivery approach focusing on an MVP with a subset of critical tables first.",
+    "Implement CI/CD practices early between DEV and PROD workspaces to streamline deployments.",
+    "Establish clear data governance and ownership roles prior to opening the BI layer to the 15 active users."
+  ],
+  "requestId": "est_1797860892871"
+}
