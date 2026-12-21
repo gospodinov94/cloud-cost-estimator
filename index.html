@@ -518,6 +518,10 @@
     .tag-extended { background: var(--soft-peach); color: var(--warm-chestnut); }
     .tag-deep { background: var(--sky-blue); color: var(--midnight-blue); }
 
+    .q-custom-input {
+      margin-top: 0.5rem;
+    }
+
     .summary-box {
       background: #F7FBFF;
       border: 1px solid var(--cloud-grey);
@@ -945,6 +949,8 @@
       ent_ai: { rawTb: 120, medallion: "2.5", env: "3", retention: "1.45", freq: "1.9", hours: 20, devs: 20, users: 200, size: "large", workload: "ai_ml", commitment: "reserved" }
     };
 
+    const CUSTOM_OPTION_VALUE = "__OTHER__";
+
     const DISCOVERY_QUESTIONS = [
       // Essential - Data Platform
       {
@@ -952,6 +958,12 @@
         level: "essential",
         scopes: ["data"],
         text: "How many and what data sources do you have?",
+        options: [
+          "1–5 sources (SQL DBs, Excel/CSV files)",
+          "6–15 sources (ERP, CRM, SQL, REST APIs)",
+          "16–30 sources (multiple ERPs, SaaS, APIs, files)",
+          "30+ enterprise sources (mixed batch & streaming)"
+        ],
         placeholder: "e.g. 12 total — SAP ERP, Salesforce CRM, PostgreSQL, 3 REST APIs, Excel/CSV files"
       },
       {
@@ -959,6 +971,12 @@
         level: "essential",
         scopes: ["data"],
         text: "Approximately how much data do you have today, and how fast is it growing per year?",
+        options: [
+          "< 1 TB today, ~10–20% annual growth",
+          "1–10 TB today, ~20–30% annual growth",
+          "10–50 TB today, ~25–50% annual growth",
+          "50+ TB today, rapid / high-volume growth"
+        ],
         placeholder: "e.g. ~5 TB right now, growing by ~20–30% per year (or ~1.5 TB/year)"
       },
       {
@@ -966,6 +984,12 @@
         level: "essential",
         scopes: ["data"],
         text: "How frequently should data be refreshed (daily, hourly, real-time)?",
+        options: [
+          "Daily batch (overnight)",
+          "Hourly / intra-day",
+          "Near real-time (every 5–15 min)",
+          "Continuous streaming / CDC (24/7)"
+        ],
         placeholder: "e.g. Daily overnight batch, hourly for sales, near real-time for orders"
       },
       // Essential - BI
@@ -974,6 +998,12 @@
         level: "essential",
         scopes: ["bi"],
         text: "How many active users will consume reports and dashboards?",
+        options: [
+          "5–25 users (small team / department)",
+          "26–100 users (mid-market)",
+          "101–300 users (large org)",
+          "300+ users (enterprise-wide / external)"
+        ],
         placeholder: "e.g. 50 viewers, 10 report builders, 5 executives"
       },
       {
@@ -981,6 +1011,13 @@
         level: "essential",
         scopes: ["bi"],
         text: "Which BI tools are currently in use (Power BI, Tableau, Looker, Qlik)?",
+        options: [
+          "Power BI",
+          "Tableau",
+          "Looker",
+          "Qlik",
+          "Excel / legacy SSRS / no formal BI tool"
+        ],
         placeholder: "e.g. Power BI Pro, migrating from Excel & legacy SSRS"
       },
       // Essential - AI
@@ -989,6 +1026,12 @@
         level: "essential",
         scopes: ["ai"],
         text: "What AI/GenAI use cases are you targeting (RAG chatbot, forecasting, classification)?",
+        options: [
+          "Internal RAG / knowledge-base chatbot",
+          "Forecasting & predictive analytics",
+          "Document extraction & classification",
+          "Customer-facing AI assistant / copilot"
+        ],
         placeholder: "e.g. Internal knowledge-base chatbot, demand forecasting"
       },
       {
@@ -996,6 +1039,12 @@
         level: "essential",
         scopes: ["ai"],
         text: "What types of data will be used (structured tables, PDFs, emails)?",
+        options: [
+          "Structured SQL / tabular data only",
+          "Unstructured documents (PDFs, Word, SharePoint)",
+          "Mixed structured tables + unstructured docs/emails",
+          "Images / audio / multimodal data"
+        ],
         placeholder: "e.g. SQL tables + 10,000 PDF contracts and SharePoint docs"
       },
 
@@ -1005,6 +1054,12 @@
         level: "extended",
         scopes: ["data"],
         text: "Do you need a Medallion architecture (Bronze / Silver / Gold)?",
+        options: [
+          "Yes — full Bronze / Silver / Gold",
+          "Partial — Bronze + Silver only",
+          "No — single curated layer",
+          "Not sure yet (need recommendation)"
+        ],
         placeholder: "e.g. Yes, full Bronze/Silver/Gold · No, single curated layer · Not sure yet"
       },
       {
@@ -1012,6 +1067,12 @@
         level: "extended",
         scopes: ["data"],
         text: "What are your Time Travel, backup, and data retention policies?",
+        options: [
+          "Minimal (1–7 days Time Travel)",
+          "Standard (30 days Time Travel + 1 year archive)",
+          "Compliance / High (90+ days + 7 years archive)",
+          "Not defined yet"
+        ],
         placeholder: "e.g. 7 days Time Travel + 1 year archive · 30 days standard · 7 years compliance retention"
       },
       {
@@ -1019,6 +1080,11 @@
         level: "extended",
         scopes: ["data"],
         text: "How many environments do you need (DEV, QA, PROD)?",
+        options: [
+          "1 environment (PROD only)",
+          "2 environments (DEV + PROD)",
+          "3 environments (DEV + QA + PROD)"
+        ],
         placeholder: "e.g. 3 environments (DEV, QA, PROD) or 2 (DEV, PROD)"
       },
       {
@@ -1026,6 +1092,12 @@
         level: "extended",
         scopes: ["bi"],
         text: "Do you require Row-Level Security (RLS) and department/client-level access isolation?",
+        options: [
+          "Yes — by department / region / role",
+          "Yes — multi-tenant / external client isolation",
+          "No — open internal access",
+          "Not sure yet"
+        ],
         placeholder: "e.g. Yes, by country and department · No, open internal access"
       },
       {
@@ -1033,6 +1105,12 @@
         level: "extended",
         scopes: ["ai"],
         text: "What is the expected number of daily AI users and queries/requests?",
+        options: [
+          "10–50 daily users (~500 prompts/day)",
+          "50–250 daily users (~2,500 prompts/day)",
+          "250–1,000 daily users (~10,000+ prompts/day)",
+          "High-volume API / automated batch inference"
+        ],
         placeholder: "e.g. 40 daily users, ~500 prompts/day"
       },
       {
@@ -1040,6 +1118,13 @@
         level: "extended",
         scopes: ["data", "bi", "ai"],
         text: "Do you have a preferred cloud provider (Azure, AWS, GCP) or regulatory/data residency requirements?",
+        options: [
+          "Microsoft Azure (EU / GDPR residency)",
+          "Microsoft Azure (US / other region)",
+          "AWS",
+          "Google Cloud (GCP)",
+          "No preference / multi-cloud"
+        ],
         placeholder: "e.g. Azure West Europe, GDPR compliant, no data leaving EU"
       },
 
@@ -1049,6 +1134,12 @@
         level: "deep",
         scopes: ["data"],
         text: "Do source systems support CDC (Change Data Capture), or only full reloads / watermark timestamps?",
+        options: [
+          "Yes — full CDC supported",
+          "Mixed — CDC on core DBs, full reloads/watermarks elsewhere",
+          "Watermark timestamps / incremental queries only",
+          "Full reloads / flat file exports only"
+        ],
         placeholder: "e.g. SQL Server has CDC; ERP only exports daily CSV snapshots"
       },
       {
@@ -1056,6 +1147,12 @@
         level: "deep",
         scopes: ["data"],
         text: "Are Private Endpoints, VNet peering, customer-managed keys (CMK), and CI/CD (GitOps) required?",
+        options: [
+          "Standard security + CI/CD (GitOps)",
+          "Private Endpoints + VNet peering + CI/CD",
+          "Full enterprise (Private Endpoints, VNet, CMK, GitOps)",
+          "Minimal / PoC security for now"
+        ],
         placeholder: "e.g. Private Endpoints + Azure DevOps CI/CD required; CMK optional"
       },
       {
@@ -1063,6 +1160,12 @@
         level: "deep",
         scopes: ["bi"],
         text: "What are the target query response SLAs and peak concurrency expectations?",
+        options: [
+          "Standard (<10s load, <20 concurrent users)",
+          "Fast (<3s load, 20–50 concurrent users)",
+          "High concurrency (<2s load, 50–200+ concurrent users)",
+          "No formal SLA defined yet"
+        ],
         placeholder: "e.g. <3s dashboard load, ~30 concurrent users on Monday mornings"
       },
       {
@@ -1070,10 +1173,19 @@
         level: "deep",
         scopes: ["ai"],
         text: "Must models run inside your isolated tenant/VPC, and what is the evaluation & guardrails strategy?",
+        options: [
+          "Private tenant/VPC required + automated guardrails & evals",
+          "Private tenant/VPC required + manual/basic testing",
+          "Managed public API endpoints acceptable with DPA",
+          "Not decided yet"
+        ],
         placeholder: "e.g. Must stay in private Azure OpenAI tenant with content filtering"
       }
     ];
 
+    // Tracks dropdown selection ("", option text, or CUSTOM_OPTION_VALUE) and custom typed text per question
+    const discoverySelections = {};
+    const discoveryCustomTexts = {};
     const discoveryAnswers = {};
 
     function updateSliderFill() {
@@ -1323,6 +1435,10 @@
       updateSliderFill();
     }
 
+    function escapeAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
     function getFilteredDiscoveryQuestions() {
       const activeScopes = [];
       if (document.getElementById("scopeData").checked) activeScopes.push("data");
@@ -1347,18 +1463,38 @@
       document.getElementById("discoveryList").innerHTML = filtered.length
         ? filtered.map(q => {
             const levelClass = q.level === "essential" ? "tag-essential" : q.level === "extended" ? "tag-extended" : "tag-deep";
-            const savedVal = discoveryAnswers[q.id] || "";
-            const placeholder = (q.placeholder || "Notes / client answer...").replace(/"/g, '&quot;');
+            const selectedVal = discoverySelections[q.id] || "";
+            const customVal = discoveryCustomTexts[q.id] || "";
+            const showCustom = selectedVal === CUSTOM_OPTION_VALUE;
+            const placeholder = escapeAttr(q.placeholder || "Type custom answer...");
+
+            const optionsHtml = (q.options || []).map(opt =>
+              `<option value="${escapeAttr(opt)}" ${selectedVal === opt ? "selected" : ""}>${escapeAttr(opt)}</option>`
+            ).join("");
+
             return `
               <div class="q-item">
                 <div class="q-item-header">
-                  <span class="q-item-title">${q.text}</span>
+                  <span class="q-item-title">${escapeAttr(q.text)}</span>
                   <div class="q-tags">
                     <span class="tag ${levelClass}">${q.level}</span>
                     ${q.scopes.map(s => `<span class="tag">${s.toUpperCase()}</span>`).join("")}
                   </div>
                 </div>
-                <input type="text" placeholder="${placeholder}" value="${savedVal.replace(/"/g, '&quot;')}" oninput="saveDiscoveryAnswer('${q.id}', this.value)" />
+                <select onchange="handleDiscoverySelect('${q.id}', this.value)">
+                  <option value="" ${selectedVal === "" ? "selected" : ""}>-- Select an answer --</option>
+                  ${optionsHtml}
+                  <option value="${CUSTOM_OPTION_VALUE}" ${showCustom ? "selected" : ""}>Other (type your answer)...</option>
+                </select>
+                <input
+                  type="text"
+                  id="custom-input-${q.id}"
+                  class="q-custom-input"
+                  style="display:${showCustom ? "block" : "none"};"
+                  placeholder="${placeholder}"
+                  value="${escapeAttr(customVal)}"
+                  oninput="saveDiscoveryCustomText('${q.id}', this.value)"
+                />
               </div>
             `;
           }).join("")
@@ -1367,8 +1503,30 @@
       updateDiscoverySummary(filtered);
     }
 
-    function saveDiscoveryAnswer(id, val) {
-      discoveryAnswers[id] = val;
+    function handleDiscoverySelect(id, val) {
+      discoverySelections[id] = val;
+      const customEl = document.getElementById(`custom-input-${id}`);
+
+      if (val === CUSTOM_OPTION_VALUE) {
+        if (customEl) {
+          customEl.style.display = "block";
+          customEl.focus();
+        }
+        discoveryAnswers[id] = discoveryCustomTexts[id] || "";
+      } else {
+        if (customEl) customEl.style.display = "none";
+        discoveryAnswers[id] = val;
+      }
+
+      const { filtered } = getFilteredDiscoveryQuestions();
+      updateDiscoverySummary(filtered);
+    }
+
+    function saveDiscoveryCustomText(id, val) {
+      discoveryCustomTexts[id] = val;
+      if (discoverySelections[id] === CUSTOM_OPTION_VALUE) {
+        discoveryAnswers[id] = val;
+      }
       const { filtered } = getFilteredDiscoveryQuestions();
       updateDiscoverySummary(filtered);
     }
