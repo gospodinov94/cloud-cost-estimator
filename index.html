@@ -518,6 +518,17 @@
     .tag-extended { background: var(--soft-peach); color: var(--warm-chestnut); }
     .tag-deep { background: var(--sky-blue); color: var(--midnight-blue); }
 
+    .q-cost-note {
+      font-size: 0.75rem;
+      color: var(--ocean-blue);
+      background: #F4FAFF;
+      border-radius: 6px;
+      padding: 0.32rem 0.6rem;
+      margin-top: 0.45rem;
+      border: 1px solid #E1F4FF;
+    }
+    .q-cost-note strong { color: var(--deep-marine); }
+
     .q-custom-input {
       margin-top: 0.5rem;
     }
@@ -827,6 +838,30 @@
 
     <!-- ======================= TAB 2: INGESTION COST ======================= -->
     <section id="tab-ingestion" class="tab-panel">
+      <div class="preset-controls-row">
+        <div class="preset-bar">
+          <strong style="font-size:0.84rem; margin-right:0.25rem;">Quick-Start Presets:</strong>
+          <button class="preset-btn has-tooltip" data-ing-preset="small"
+            data-tooltip="Small ingestion profile: 1–6 connectors, 1–20M active rows/month, daily batch, low transformation complexity."
+            onclick="applyIngestionPreset('small')">Small <span class="info-dot">i</span></button>
+          <button class="preset-btn has-tooltip" data-ing-preset="medium"
+            data-tooltip="Medium ingestion profile: 7–25 connectors, 21–150M active rows/month, hourly sync, CDC + basic cleansing."
+            onclick="applyIngestionPreset('medium')">Medium <span class="info-dot">i</span></button>
+          <button class="preset-btn has-tooltip" data-ing-preset="large"
+            data-tooltip="Enterprise ingestion profile: 26+ connectors, 151M+ active rows/month, near real-time / streaming CDC, high complexity."
+            onclick="applyIngestionPreset('large')">Enterprise <span class="info-dot">i</span></button>
+        </div>
+      </div>
+
+      <!-- Live Auto-Detected Ingestion Profile Banner -->
+      <div class="detected-profile-banner" id="detectedIngProfileBanner">
+        <div class="detected-left">
+          <span class="tier-badge" id="detectedIngTierBadge">Detected Profile: Medium</span>
+          <span class="tier-score" id="detectedIngTierScore">Score: 8 / 12</span>
+        </div>
+        <div class="tier-chips" id="detectedIngTierChips"></div>
+      </div>
+
       <div class="grid">
         <div class="card-input">
           <label>Data Sources / Connectors <span class="q-val"><span id="ingSourcesOut">12</span></span></label>
@@ -937,6 +972,12 @@
       }
     };
 
+    const INGESTION_PRESET_DEFAULTS = {
+      small: { sources: 4, rows: 10, sync: "0.85", complexity: "0.9" },
+      medium: { sources: 12, rows: 50, sync: "1.0", complexity: "1.0" },
+      large: { sources: 35, rows: 250, sync: "1.35", complexity: "1.25" }
+    };
+
     const READY_SCENARIOS = {
       startup_bi: { rawTb: 2, medallion: "1.8", env: "2", retention: "1.05", freq: "0.8", hours: 3, devs: 1, users: 15, size: "small", workload: "bi", commitment: "payg" },
       dept_etl: { rawTb: 5, medallion: "2.5", env: "2", retention: "1.2", freq: "1.0", hours: 5, devs: 3, users: 25, size: "small", workload: "etl", commitment: "payg" },
@@ -955,6 +996,7 @@
         level: "essential",
         scopes: ["data"],
         text: "How many and what data sources do you have?",
+        costNote: "Drives connector licensing + ingestion pipeline effort (typically ~0.5–1.5 MD per simple source, ~2–4 MD per complex ERP/API).",
         options: [
           "1–5 sources (SQL DBs, Excel/CSV files)",
           "6–15 sources (ERP, CRM, SQL, REST APIs)",
@@ -968,6 +1010,7 @@
         level: "essential",
         scopes: ["data"],
         text: "Approximately how much data do you have today, and how fast is it growing per year?",
+        costNote: "Multiplies monthly storage cost (raw TB × Medallion × retention × environments) and sizes the compute SKU tier.",
         options: [
           "< 1 TB today, ~10–20% annual growth",
           "1–10 TB today, ~20–30% annual growth",
@@ -981,6 +1024,7 @@
         level: "essential",
         scopes: ["data"],
         text: "How frequently should data be refreshed (daily, hourly, real-time)?",
+        costNote: "Applies the compute frequency multiplier (0.8× Daily Batch up to 1.9× Continuous Streaming) and increases streaming/CDC engineering MDs.",
         options: [
           "Daily batch (overnight)",
           "Hourly / intra-day",
@@ -995,6 +1039,7 @@
         level: "essential",
         scopes: ["bi"],
         text: "How many active users will consume reports and dashboards?",
+        costNote: "Determines per-seat BI licensing ($10/user Fabric, $15/user Databricks, $0 seat Snowflake) and concurrency/SKU sizing.",
         options: [
           "5–25 users (small team / department)",
           "26–100 users (mid-market)",
@@ -1004,11 +1049,26 @@
         placeholder: "e.g. 50 viewers, 10 report builders, 5 executives"
       },
       {
+        id: "b5",
+        level: "essential",
+        scopes: ["bi"],
+        text: "How many dashboards / reports are required, and what is their complexity?",
+        costNote: "Primary driver of BI & Reporting MDs: ~1–2 MD per simple dashboard, ~2–4 MD per complex interactive report, plus ~2–5 MD for the shared semantic model.",
+        options: [
+          "1–3 dashboards / reports (standard KPIs)",
+          "4–8 dashboards / reports (mixed standard & interactive)",
+          "9–15 dashboards / reports (multi-department)",
+          "15+ dashboards / reports (enterprise BI suite)"
+        ],
+        placeholder: "e.g. 5 reports total — 1 Executive Overview, 2 Sales, 1 Finance P&L, 1 Operations"
+      },
+      {
         id: "b2",
         level: "essential",
         scopes: ["bi"],
         multiSelect: true,
         text: "Which BI tools are currently in use (Power BI, Tableau, Looker, Qlik)?",
+        costNote: "Determines licensing model, semantic layer architecture, and whether report migration effort (MDs) is needed.",
         options: [
           "Power BI",
           "Tableau",
@@ -1024,6 +1084,7 @@
         level: "essential",
         scopes: ["ai"],
         text: "What AI/GenAI use cases are you targeting (RAG chatbot, forecasting, classification)?",
+        costNote: "Sets AI layer compute/token usage and scopes implementation MDs (RAG pipeline, ML training, or agentic workflows).",
         options: [
           "Internal RAG / knowledge-base chatbot",
           "Forecasting & predictive analytics",
@@ -1037,6 +1098,7 @@
         level: "essential",
         scopes: ["ai"],
         text: "What types of data will be used (structured tables, PDFs, emails)?",
+        costNote: "Unstructured/multimodal data adds document chunking, OCR, vector DB storage, and embedding API costs.",
         options: [
           "Structured SQL / tabular data only",
           "Unstructured documents (PDFs, Word, SharePoint)",
@@ -1052,6 +1114,7 @@
         level: "extended",
         scopes: ["data"],
         text: "Do you need a Medallion architecture (Bronze / Silver / Gold)?",
+        costNote: "Multiplies effective storage (1.0× single layer, 1.8× Bronze+Silver, 2.5× full Bronze/Silver/Gold) and adds transformation MDs.",
         options: [
           "Yes — full Bronze / Silver / Gold",
           "Partial — Bronze + Silver only",
@@ -1065,6 +1128,7 @@
         level: "extended",
         scopes: ["data"],
         text: "What are your Time Travel, backup, and data retention policies?",
+        costNote: "Adds storage overhead multiplier (+5% Minimal, +20% Standard 30-day, +45% Compliance 90+ day).",
         options: [
           "Minimal (1–7 days Time Travel)",
           "Standard (30 days Time Travel + 1 year archive)",
@@ -1078,6 +1142,7 @@
         level: "extended",
         scopes: ["data"],
         text: "How many environments do you need (DEV, QA, PROD)?",
+        costNote: "Scales both storage (1.0× / 1.25× / 1.5×) and compute (1.0× / 1.2× / 1.35×), plus adds CI/CD deployment effort (MDs).",
         options: [
           "1 environment (PROD only)",
           "2 environments (DEV + PROD)",
@@ -1090,6 +1155,7 @@
         level: "extended",
         scopes: ["bi"],
         text: "Do you require Row-Level Security (RLS) and department/client-level access isolation?",
+        costNote: "Adds ~1–3 MD for RLS role design, dynamic security tables, and testing (higher for multi-tenant isolation).",
         options: [
           "Yes — by department / region / role",
           "Yes — multi-tenant / external client isolation",
@@ -1103,6 +1169,7 @@
         level: "extended",
         scopes: ["ai"],
         text: "What is the expected number of daily AI users and queries/requests?",
+        costNote: "Directly drives monthly LLM token consumption / inference compute cost and rate-limiting architecture.",
         options: [
           "10–50 daily users (~500 prompts/day)",
           "50–250 daily users (~2,500 prompts/day)",
@@ -1116,6 +1183,7 @@
         level: "extended",
         scopes: ["data", "bi", "ai"],
         text: "Do you have a preferred cloud provider (Azure, AWS, GCP) or regulatory/data residency requirements?",
+        costNote: "Determines regional cloud pricing tier and whether compliance controls (GDPR, HIPAA, residency) add governance MDs.",
         options: [
           "Microsoft Azure (EU / GDPR residency)",
           "Microsoft Azure (US / other region)",
@@ -1132,6 +1200,7 @@
         level: "deep",
         scopes: ["data"],
         text: "Do source systems support CDC (Change Data Capture), or only full reloads / watermark timestamps?",
+        costNote: "Full reloads increase compute & MAR ingestion cost; missing CDC adds custom incremental logic MDs.",
         options: [
           "Yes — full CDC supported",
           "Mixed — CDC on core DBs, full reloads/watermarks elsewhere",
@@ -1145,6 +1214,7 @@
         level: "deep",
         scopes: ["data"],
         text: "Are Private Endpoints, VNet peering, customer-managed keys (CMK), and CI/CD (GitOps) required?",
+        costNote: "Adds DevOps/Cloud Infra MDs (typically ~3–8 MD for networking, private endpoints, CMK, and automated pipelines) plus minor networking fees.",
         options: [
           "Standard security + CI/CD (GitOps)",
           "Private Endpoints + VNet peering + CI/CD",
@@ -1158,6 +1228,7 @@
         level: "deep",
         scopes: ["bi"],
         text: "What are the target query response SLAs and peak concurrency expectations?",
+        costNote: "Tight SLAs (<2–3s) and high concurrency require larger compute tiers/capacities and performance-tuning MDs.",
         options: [
           "Standard (<10s load, <20 concurrent users)",
           "Fast (<3s load, 20–50 concurrent users)",
@@ -1171,6 +1242,7 @@
         level: "deep",
         scopes: ["ai"],
         text: "Must models run inside your isolated tenant/VPC, and what is the evaluation & guardrails strategy?",
+        costNote: "Private VPC deployments and automated evals/guardrails add security/MLOps MDs and dedicated throughput hosting costs.",
         options: [
           "Private tenant/VPC required + automated guardrails & evals",
           "Private tenant/VPC required + manual/basic testing",
@@ -1228,6 +1300,16 @@
       recalcPlatform();
     }
 
+    function applyIngestionPreset(preset) {
+      const p = INGESTION_PRESET_DEFAULTS[preset];
+      if (!p) return;
+      document.getElementById("ingSourcesInput").value = p.sources;
+      document.getElementById("ingRowsInput").value = p.rows;
+      document.getElementById("ingSyncSelect").value = p.sync;
+      document.getElementById("ingComplexitySelect").value = p.complexity;
+      recalcIngestion();
+    }
+
     function applyScenario(scenarioId) {
       if (!scenarioId || !READY_SCENARIOS[scenarioId]) return;
       loadStateToForm(READY_SCENARIOS[scenarioId]);
@@ -1269,6 +1351,37 @@
       return { key, label, color, score, maxScore: 17, chipsHtml };
     }
 
+    function getIngestionProfile(sources, rowsM, syncMult, compMult) {
+      const srcPts = sources <= 6 ? 1 : sources <= 25 ? 2 : 3;
+      const rowsPts = rowsM <= 20 ? 1 : rowsM <= 150 ? 2 : 3;
+      const syncPts = syncMult <= 0.85 ? 1 : syncMult <= 1.0 ? 2 : 3;
+      const compPts = compMult <= 0.9 ? 1 : compMult <= 1.0 ? 2 : 3;
+
+      const score = srcPts + rowsPts + syncPts + compPts;
+
+      let key = "small", label = "Small", color = "var(--ocean-blue)";
+      if (score >= 10) {
+        key = "large"; label = "Enterprise"; color = "var(--beye-orange)";
+      } else if (score >= 7) {
+        key = "medium"; label = "Medium"; color = "var(--beye-blue)";
+      }
+
+      const toChip = (pts, text) => {
+        const cls = pts === 1 ? "chip-small" : pts === 2 ? "chip-medium" : "chip-large";
+        const tier = pts === 1 ? "S" : pts === 2 ? "M" : "E";
+        return `<span class="tier-chip ${cls}">${text}: ${tier}</span>`;
+      };
+
+      const chipsHtml = [
+        toChip(srcPts, `Sources ${sources}`),
+        toChip(rowsPts, `MAR ${rowsM}M`),
+        toChip(syncPts, syncMult <= 0.85 ? "Daily" : syncMult <= 1.0 ? "Hourly" : syncMult <= 1.35 ? "Near RT" : "CDC"),
+        toChip(compPts, compMult <= 0.9 ? "Low" : compMult <= 1.0 ? "Medium" : "High")
+      ].join("");
+
+      return { key, label, color, score, maxScore: 12, chipsHtml };
+    }
+
     function updateDetectedProfileUI(profile) {
       const banner = document.getElementById("detectedProfileBanner");
       const badge = document.getElementById("detectedTierBadge");
@@ -1278,8 +1391,22 @@
       document.getElementById("detectedTierScore").textContent = `Complexity Score: ${profile.score} / ${profile.maxScore}`;
       document.getElementById("detectedTierChips").innerHTML = profile.chipsHtml;
 
-      document.querySelectorAll(".preset-btn").forEach(b => {
+      document.querySelectorAll(".preset-btn[data-preset]").forEach(b => {
         b.classList.toggle("active", b.dataset.preset === profile.key);
+      });
+    }
+
+    function updateDetectedIngestionProfileUI(profile) {
+      const banner = document.getElementById("detectedIngProfileBanner");
+      const badge = document.getElementById("detectedIngTierBadge");
+      banner.style.borderLeftColor = profile.color;
+      badge.style.background = profile.color;
+      badge.textContent = `Detected Profile: ${profile.label}`;
+      document.getElementById("detectedIngTierScore").textContent = `Complexity Score: ${profile.score} / ${profile.maxScore}`;
+      document.getElementById("detectedIngTierChips").innerHTML = profile.chipsHtml;
+
+      document.querySelectorAll(".preset-btn[data-ing-preset]").forEach(b => {
+        b.classList.toggle("active", b.dataset.ingPreset === profile.key);
       });
     }
 
@@ -1403,6 +1530,9 @@
       document.getElementById("ingSourcesOut").textContent = sources;
       document.getElementById("ingRowsOut").textContent = rowsM;
 
+      const ingProfile = getIngestionProfile(sources, rowsM, syncMult, compMult);
+      updateDetectedIngestionProfileUI(ingProfile);
+
       const tools = CONFIG.ingestionTools || [];
       const results = tools.map(t => {
         const raw = (t.baseMonthly + sources * t.perConnector + rowsM * t.perMillionRows) * syncMult * compMult;
@@ -1463,6 +1593,9 @@
             const levelClass = q.level === "essential" ? "tag-essential" : q.level === "extended" ? "tag-extended" : "tag-deep";
             const customVal = discoveryCustomTexts[q.id] || "";
             const placeholder = escapeAttr(q.placeholder || "Type custom answer...");
+            const costNoteHtml = q.costNote
+              ? `<div class="q-cost-note"><strong>How it's calculated:</strong> ${escapeAttr(q.costNote)}</div>`
+              : "";
 
             if (q.multiSelect) {
               const selectedArr = Array.isArray(discoverySelections[q.id]) ? discoverySelections[q.id] : [];
@@ -1509,6 +1642,7 @@
                     value="${escapeAttr(customVal)}"
                     oninput="saveDiscoveryCustomText('${q.id}', this.value)"
                   />
+                  ${costNoteHtml}
                 </div>
               `;
             }
@@ -1542,6 +1676,7 @@
                   value="${escapeAttr(customVal)}"
                   oninput="saveDiscoveryCustomText('${q.id}', this.value)"
                 />
+                ${costNoteHtml}
               </div>
             `;
           }).join("")
