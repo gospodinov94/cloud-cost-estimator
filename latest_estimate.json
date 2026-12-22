@@ -1,123 +1,130 @@
 {
-  "requestId": "est_1797925856153",
-  "generatedAt": "2026-12-22T07:51:20.176737Z",
-  "summary": "This project encompasses the design and implementation of a modern cloud data platform and Power BI reporting solution on Microsoft Azure. The scope focuses on ingesting and transforming data from 1-5 core sources with hourly refresh rates, supporting 35 active users with robust Row-Level Security (RLS).",
+  "requestId": "est_1797950255954",
+  "generatedAt": "2026-12-22T14:42:37.855784Z",
+  "summary": "This discovery estimate covers a full-stack Data, BI, and AI solution for an organization looking to address report latency, ingest 6–15 data sources into a Medallion Lakehouse architecture, deploy 4–8 RLS-enabled Power BI dashboards, and build an internal RAG knowledge-base chatbot over SharePoint and unstructured documents. The overall effort is estimated at 96 Man-Days (ranging from 61 to 144 MDs).",
   "estimateRange": {
-    "minMDs": 35,
-    "expectedMDs": 48,
-    "maxMDs": 65,
+    "minMDs": 61,
+    "expectedMDs": 96,
+    "maxMDs": 144,
     "confidence": "Medium",
-    "rationale": "Based on 1-5 standard data sources, mid-market user base, hourly ingestion frequency, and standard medallion architecture requirements across DEV and PROD environments."
+    "rationale": "High clarity on BI and AI requirements, but wide range in data sources (6–15) and lack of specific details on custom REST API complexities keep confidence at Medium."
   },
   "effortBreakdown": [
     {
-      "phase": "Discovery & Architecture Design",
+      "phase": "Discovery, Architecture & Environment Setup",
       "activities": [
-        "Requirements finalization",
-        "Data source analysis",
-        "High-level architecture design (Medallion framework)"
+        "Architecture design & data governance setup",
+        "Configuring 2 environments (DEV, PROD) and CI/CD pipelines",
+        "Setup of ingestion tools (Fivetran/Snowflake Openflow) & network security"
       ],
       "roles": [
-        "Solutions Architect",
-        "Data Engineer"
+        "Lead Solution Architect",
+        "DevOps / Data Engineer"
       ],
-      "minMDs": 5,
-      "expectedMDs": 8,
-      "maxMDs": 10
+      "minMDs": 6,
+      "expectedMDs": 9,
+      "maxMDs": 12
     },
     {
-      "phase": "Platform Setup & Data Ingestion",
+      "phase": "Data Platform & Ingestion (Data Scope)",
       "activities": [
-        "Azure environment provisioning",
-        "Pipeline setup for SQL and file sources",
-        "Bronze layer data ingestion implementation"
-      ],
-      "roles": [
-        "Data Engineer",
-        "Cloud Engineer"
-      ],
-      "minMDs": 10,
-      "expectedMDs": 14,
-      "maxMDs": 18
-    },
-    {
-      "phase": "Data Transformation & Modeling",
-      "activities": [
-        "Silver and Gold layer development",
-        "Business logic implementation",
-        "Data quality checks and optimization"
+        "Ingestion pipeline development for 6–15 sources (ERP, CRM, SQL, REST APIs)",
+        "Implementation of Bronze, Silver, and Gold Medallion layers",
+        "Automated daily batch refresh and data retention/archival policy setup"
       ],
       "roles": [
         "Data Engineer",
         "Analytics Engineer"
       ],
-      "minMDs": 10,
-      "expectedMDs": 14,
-      "maxMDs": 20
+      "minMDs": 23,
+      "expectedMDs": 35,
+      "maxMDs": 47
     },
     {
-      "phase": "BI & Reporting Layer",
+      "phase": "BI & Semantic Layer (BI Scope)",
       "activities": [
-        "Power BI semantic model creation",
-        "Row-Level Security (RLS) implementation",
-        "Dashboard and report development"
+        "Design and build performant Power BI shared semantic model",
+        "Development of 4–8 interactive dashboards optimized for fast reporting",
+        "Implementation of Row-Level Security (RLS) by department, region, and role"
       ],
       "roles": [
-        "BI Developer",
-        "Solutions Architect"
+        "BI Architect",
+        "Power BI Developer"
+      ],
+      "minMDs": 11,
+      "expectedMDs": 18,
+      "maxMDs": 34
+    },
+    {
+      "phase": "AI & GenAI Implementation (AI Scope)",
+      "activities": [
+        "Document ingestion and parsing pipeline (PDFs, Word, SharePoint)",
+        "Vector index setup, embedding pipeline, and RAG chatbot development",
+        "Prompt engineering, evaluation metrics, and guardrail implementation"
+      ],
+      "roles": [
+        "AI / ML Engineer",
+        "Data Engineer"
+      ],
+      "minMDs": 13,
+      "expectedMDs": 20,
+      "maxMDs": 31
+    },
+    {
+      "phase": "Testing, UAT, Documentation & Handover",
+      "activities": [
+        "End-to-end data reconciliation and load testing",
+        "User Acceptance Testing (UAT) support and bug fixes",
+        "Technical documentation, architecture handover, and admin training"
+      ],
+      "roles": [
+        "Lead Solution Architect",
+        "QA / Data Engineer"
       ],
       "minMDs": 8,
-      "expectedMDs": 10,
-      "maxMDs": 14
-    },
-    {
-      "phase": "Testing, Deployment & Handover",
-      "activities": [
-        "UAT execution",
-        "Production deployment",
-        "Documentation and knowledge transfer"
-      ],
-      "roles": [
-        "Solutions Architect",
-        "Data Engineer",
-        "BI Developer"
-      ],
-      "minMDs": 2,
-      "expectedMDs": 2,
-      "maxMDs": 3
+      "expectedMDs": 14,
+      "maxMDs": 20
     }
   ],
   "recommendedArchitecture": {
-    "cloudPlatform": "Microsoft Azure",
-    "corePlatform": "Microsoft Fabric",
-    "ingestion": "Azure Data Factory / Fabric Data Pipelines",
-    "biLayer": "Power BI",
-    "aiLayer": "N/A",
-    "rationale": "Microsoft Fabric offers a unified analytics platform combining data engineering, data warehousing, and Power BI natively, perfectly matching the client's Azure preference and EU/GDPR requirements."
+    "cloudPlatform": "Azure",
+    "corePlatform": "Snowflake or Databricks on Azure",
+    "ingestion": "Fivetran / Snowflake Openflow",
+    "biLayer": "Power BI (Import or Direct Lake Mode)",
+    "aiLayer": "Azure OpenAI Service (GPT-4o) + Azure AI Search",
+    "rationale": "Given the use of Power BI, SharePoint integration, and modern data stack preferences (Fivetran/Snowflake Openflow), Azure with Snowflake or Databricks provides seamless enterprise integration, high query performance to solve slow reporting, and native access controls for RAG."
   },
   "assumptions": [
-    "Client will provide timely access to source systems and necessary database credentials.",
-    "Source data structures and schemas are relatively stable.",
-    "Stakeholders will be available for design reviews and UAT sign-off within 3 business days."
+    "Fivetran / Snowflake Openflow connectors are available out-of-the-box for most of the 6–15 data sources.",
+    "SharePoint connectors have appropriate admin permissions for document ingestion into the RAG pipeline.",
+    "Only 2 environments (DEV and PROD) are required as indicated in discovery answer d5, overriding platformContext default.",
+    "Daily batch refresh (overnight) is sufficient for all business reporting needs."
   ],
   "risksAndDependencies": [
     {
-      "severity": "Medium",
-      "item": "Source system performance impact during hourly data extractions",
-      "mitigation": "Schedule extractions during off-peak hours or use change data capture (CDC) where available."
+      "severity": "High",
+      "item": "Legacy reporting latency ('Slow reports')",
+      "mitigation": "Aggressively curate data into Gold layer star-schemas and leverage Power BI pre-aggregated semantic models or Direct Lake mode rather than querying raw source systems directly."
     },
     {
-      "severity": "Low",
-      "item": "Complexity of Row-Level Security rules across multiple departments",
-      "mitigation": "Conduct early workshops to map out the RLS access matrix clearly before implementation."
+      "severity": "Medium",
+      "item": "Complex ERP / Custom REST API source connectors",
+      "mitigation": "Conduct a early spiking sprint during Phase 1 to validate API rate limits, schema stability, and connector compatibility."
+    },
+    {
+      "severity": "Medium",
+      "item": "Unstructured document quality and permission inheritance in SharePoint for RAG",
+      "mitigation": "Establish document governance guidelines and leverage Azure AI Search with security trimming to enforce document-level permissions."
     }
   ],
   "missingInformation": [
-    "Are there any specific incremental load requirements or is full load acceptable for the file sources?",
-    "What are the expected data retention and archiving requirements for the historical data?"
+    "What specific ERP and custom REST APIs are included in the source list?",
+    "Is there a preferred single cloud provider (e.g., Azure vs AWS), or are you open to Azure given the Power BI & SharePoint ecosystem?",
+    "What is the target response time/SLA expected for the Power BI dashboards?"
   ],
   "implementationRecommendations": [
-    "Adopt a phased rollout starting with a core subset of reports to deliver quick business value.",
-    "Implement automated testing and CI/CD pipelines between the DEV and PROD environments early in the project."
+    "Prioritize resolving the 'Slow reports' issue by standardizing on a clean dimensional Gold layer (Star Schema) in Snowflake/Databricks paired with Power BI optimized Semantic Models.",
+    "Adopt low-code managed ingestion (Fivetran / Snowflake Openflow) to minimize custom ETL code maintenance for standard CRM/SQL sources.",
+    "Start AI development with a Proof-of-Concept (PoC) RAG pipeline on a curated subset of SharePoint documents to validate search quality before full production deployment."
   ]
 }
