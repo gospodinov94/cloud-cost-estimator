@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>B-EYE Cloud Project Estimator & Discovery Tool</title>
+  <!-- html2canvas for exporting active tab as PNG image -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       /* Official B-EYE Brand Color Palette */
@@ -128,6 +130,13 @@
     .btn-dark:hover { background: var(--burnt-orange); opacity: 1; }
     .btn-outline { background: var(--pure-white); color: var(--ocean-blue); border: 1px solid var(--sky-blue); }
     .btn-outline:hover { background: #EDF8FF; }
+
+    .export-btn-group {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
     /* Tabs */
     .tabs {
@@ -566,8 +575,10 @@
     @media print {
       body { background: var(--pure-white); padding: 0; }
       .container { box-shadow: none; border: none; border-top: none; padding: 0; }
-      .tabs, button { display: none !important; }
-      .tab-panel { display: block !important; page-break-after: always; }
+      .tabs, button, .export-btn-group { display: none !important; }
+      body.print-single-tab .tab-panel { display: none !important; }
+      body.print-single-tab .tab-panel.active { display: block !important; page-break-after: auto; }
+      body:not(.print-single-tab) .tab-panel { display: block !important; page-break-after: always; }
     }
   </style>
 </head>
@@ -705,7 +716,7 @@
       <div class="meta-actions">
         <span class="badge-date" id="lastUpdatedBadge"></span>
         <button class="btn-primary" id="adminRefreshBtn" onclick="triggerPricingRefresh()">↻ Refresh Pricing</button>
-        <button class="btn-dark" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn-dark" onclick="window.print()">Print / Save Full PDF</button>
       </div>
     </header>
 
@@ -838,7 +849,11 @@
 
       <div class="section-header-row">
         <div class="section-title">Estimated Monthly Cost (with Min–Max Complexity Range)</div>
-        <button class="btn-outline" onclick="exportPlatformCSV()">⤓ Export CSV</button>
+        <div class="export-btn-group">
+          <button class="btn-outline" onclick="exportSectionAsPNG('tab-platform', 'beye-platform-estimate')">🖼 Export PNG</button>
+          <button class="btn-outline" onclick="exportSectionAsPDF()">📄 Export PDF</button>
+          <button class="btn-outline" onclick="exportPlatformCSV()">⤓ Export CSV</button>
+        </div>
       </div>
       <div class="legend">
         <span><span class="dot" style="background: var(--beye-blue);"></span>Compute</span>
@@ -922,7 +937,11 @@
 
       <div class="section-header-row">
         <div class="section-title">Ingestion Tools Comparison (Estimated Monthly Range)</div>
-        <button class="btn-outline" onclick="exportIngestionCSV()">⤓ Export CSV</button>
+        <div class="export-btn-group">
+          <button class="btn-outline" onclick="exportSectionAsPNG('tab-ingestion', 'beye-ingestion-estimate')">🖼 Export PNG</button>
+          <button class="btn-outline" onclick="exportSectionAsPDF()">📄 Export PDF</button>
+          <button class="btn-outline" onclick="exportIngestionCSV()">⤓ Export CSV</button>
+        </div>
       </div>
       <div class="results-grid" id="ingestionResults"></div>
     </section>
@@ -1676,6 +1695,47 @@
       `).join("");
 
       updateSliderFill();
+    }
+
+    // Export current tab as PDF (prints only the active tab)
+    function exportSectionAsPDF() {
+      document.body.classList.add("print-single-tab");
+      window.print();
+      setTimeout(() => document.body.classList.remove("print-single-tab"), 500);
+    }
+
+    // Export a section as a crisp PNG image using html2canvas
+    async function exportSectionAsPNG(sectionId, filenamePrefix) {
+      if (typeof html2canvas === "undefined") {
+        alert("Image export library is still loading or blocked. Please use 'Export PDF' instead.");
+        return;
+      }
+
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+
+      // Hide export buttons temporarily so they don't appear in the screenshot
+      const btnGroups = target.querySelectorAll(".export-btn-group");
+      btnGroups.forEach(el => (el.style.visibility = "hidden"));
+
+      try {
+        const canvas = await html2canvas(target, {
+          backgroundColor: "#FFFFFF",
+          scale: 2,
+          useCORS: true,
+          windowWidth: document.documentElement.scrollWidth
+        });
+        const link = document.createElement("a");
+        link.download = `${filenamePrefix}-${new Date().toISOString().slice(0, 10)}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        alert("Could not export PNG: " + err.message);
+      } finally {
+        btnGroups.forEach(el => (el.style.visibility = "visible"));
+      }
     }
 
     function downloadCSV(filename, rows) {
