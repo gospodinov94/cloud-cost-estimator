@@ -981,7 +981,6 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
           <strong style="font-size:0.95rem; color: var(--midnight-blue);">AI Project Estimate (MDs, Architecture & Risks)</strong>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-            <button class="btn-outline" id="loadLatestAnyBtn" onclick="loadLatestEstimate(null, true)">↻ Load Latest</button>
             <button class="btn-outline" id="checkEstimateNowBtn" style="display:none;" onclick="resumeOrCheckEstimate()">⏳ Keep Waiting / Check Now</button>
             <button class="btn-primary" id="runAiEstimateBtn" onclick="triggerDiscoveryAnalysis()">✨ Generate AI Estimate</button>
           </div>
@@ -2098,19 +2097,24 @@
       const btn = document.getElementById("runAiEstimateBtn");
       const statusEl = document.getElementById("aiEstimateStatus");
 
-      statusEl.textContent = "🔍 Checking for updated estimate now...";
+      if (!reqId) {
+        statusEl.textContent = "No pending estimate in progress. Click 'Generate AI Estimate' to start a new one.";
+        document.getElementById("checkEstimateNowBtn").style.display = "none";
+        return;
+      }
+
+      statusEl.textContent = "🔍 Checking for your current estimate now...";
       const found = await loadLatestEstimate(reqId, false);
       if (found) {
         stopActivePolling();
+        localStorage.removeItem("pending_estimate_request_id");
         btn.disabled = false;
         btn.textContent = "✨ Generate AI Estimate";
         document.getElementById("checkEstimateNowBtn").style.display = "none";
-      } else if (reqId) {
+      } else {
         btn.disabled = true;
         btn.textContent = "⏳ Waiting...";
         pollForEstimate(reqId, 1, 90);
-      } else {
-        await loadLatestEstimate(null, true);
       }
     }
 
@@ -2121,7 +2125,7 @@
       const statusEl = document.getElementById("aiEstimateStatus");
 
       if (attempt > maxAttempts) {
-        statusEl.textContent = "Still waiting after ~15 min. Click 'Keep Waiting / Check Now' to continue polling, or 'Load Latest' to pull the current file.";
+        statusEl.textContent = "Still waiting after ~15 min. Click 'Keep Waiting / Check Now' to continue polling.";
         btn.disabled = false;
         btn.textContent = "✨ Generate AI Estimate";
         checkBtn.style.display = "inline-block";
