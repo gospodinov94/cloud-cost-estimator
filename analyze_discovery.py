@@ -3,12 +3,14 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 from google import genai
 from google.genai import types
 
 OUTPUT_FILE = "latest_estimate.json"
+SKILL_FILE = os.environ.get("SKILL_FILE", "SKILL.md")
 
-SYSTEM_PROMPT = """
+FALLBACK_SYSTEM_PROMPT = """
 You are a Senior Cloud Solutions Architect & Presales Estimation Lead at B-EYE.
 Analyze the client's Discovery answers and platform context, then return a single valid JSON object
 (no markdown fences, no extra text) with the exact structure below:
@@ -56,6 +58,21 @@ Analyze the client's Discovery answers and platform context, then return a singl
 """
 
 
+def load_system_prompt(skill_path: str = SKILL_FILE) -> str:
+    # Check current working directory and the directory containing this script
+    candidates = [
+        Path(skill_path),
+        Path(__file__).resolve().parent / skill_path,
+    ]
+    for path in candidates:
+        if path.exists():
+            print(f"Loaded skill prompt from {path}")
+            return path.read_text(encoding="utf-8").strip()
+
+    print(f"Warning: {skill_path} not found. Using built-in fallback prompt.")
+    return FALLBACK_SYSTEM_PROMPT.strip()
+
+
 def load_payload() -> dict:
     raw = os.environ.get("DISCOVERY_PAYLOAD", "").strip()
     if raw:
@@ -80,7 +97,8 @@ def clean_json_text(text: str) -> str:
 
 def run_analysis(payload: dict) -> dict:
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    prompt = f"{SYSTEM_PROMPT}\n\nClient Discovery Input JSON:\n{json.dumps(payload, indent=2)}"
+    system_prompt = load_system_prompt()
+    prompt = f"{system_prompt}\n\nClient Discovery Input JSON:\n{json.dumps(payload, indent=2)}"
 
     # Preferred model first, then any other available flash/pro models from your API key
     preferred = [
