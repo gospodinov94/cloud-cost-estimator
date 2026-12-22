@@ -980,10 +980,14 @@
       <div class="summary-box" id="aiEstimateBox">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
           <strong style="font-size:0.95rem; color: var(--midnight-blue);">AI Project Estimate (MDs, Architecture & Risks)</strong>
-          <button class="btn-primary" id="runAiEstimateBtn" onclick="triggerDiscoveryAnalysis()">✨ Generate AI Estimate</button>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button class="btn-outline" id="loadLatestAnyBtn" onclick="loadLatestEstimate(null, true)">↻ Load Latest</button>
+            <button class="btn-outline" id="checkEstimateNowBtn" style="display:none;" onclick="resumeOrCheckEstimate()">⏳ Keep Waiting / Check Now</button>
+            <button class="btn-primary" id="runAiEstimateBtn" onclick="triggerDiscoveryAnalysis()">✨ Generate AI Estimate</button>
+          </div>
         </div>
         <div style="font-size:0.78rem; color:var(--slate-grey); margin-bottom:0.65rem;">
-          Results auto-load here (~3 minutes after generating). Starting a new estimate clears the previous one.
+          Results auto-load here as soon as GitHub Actions finishes (auto-polls up to 15 min, checks both GitHub Pages and raw repo). Starting a new estimate clears the previous one.
         </div>
         <div id="aiEstimateStatus" style="font-size:0.82rem; color:var(--ocean-blue); font-weight:600; margin-bottom:0.5rem;"></div>
         <div id="aiEstimateOutput"></div>
@@ -1355,6 +1359,17 @@
     // Latest calculated results for CSV exports
     let lastPlatformExport = null;
     let lastIngestionExport = null;
+
+    // Polling state for AI estimate
+    let activePollTimer = null;
+    let activeExpectedRequestId = null;
+
+    function stopActivePolling() {
+      if (activePollTimer) {
+        clearTimeout(activePollTimer);
+        activePollTimer = null;
+      }
+    }
 
     function updateSliderFill() {
       document.querySelectorAll('input[type="range"]').forEach(slider => {
@@ -2003,7 +2018,12 @@
         localStorage.setItem("gh_admin_token", token.trim());
       }
 
+      stopActivePolling();
+
       const requestId = `est_${Date.now()}`;
+      activeExpectedRequestId = requestId;
+      localStorage.setItem("pending_estimate_request_id", requestId);
+
       const payload = {
         requestId,
         scopes: activeScopes,
@@ -2025,13 +2045,14 @@
       };
 
       const btn = document.getElementById("runAiEstimateBtn");
+      const checkBtn = document.getElementById("checkEstimateNowBtn");
       const statusEl = document.getElementById("aiEstimateStatus");
       const outputEl = document.getElementById("aiEstimateOutput");
 
-      // Clear previous estimate immediately so old results aren't left on screen
       outputEl.innerHTML = "";
+      checkBtn.style.display = "none";
       btn.disabled = true;
-      btn.textContent = "⏳ Generating (~3 min)...";
+      btn.textContent = "⏳ Generating...";
       statusEl.textContent = "Triggering GitHub Actions workflow...";
 
       try {
@@ -2051,9 +2072,9 @@
         });
 
         if (response.status === 204) {
-          statusEl.textContent = "⏳ Generating estimate in GitHub Actions (~3 min). This page will auto-load the result when ready...";
-          // 10s interval * 30 attempts = 5 minutes max wait
-          pollForEstimate(requestId, 1, 30);
+          checkBtn.style.display = "inline-block";
+          statusEl.textContent = "⏳ Generating estimate in GitHub Actions. Auto-checking for up to 15 min...";
+          pollForEstimate(requestId, 1, 90);
         } else if (response.status === 401 || response.status === 403) {
           localStorage.removeItem("gh_admin_token");
           statusEl.textContent = "❌ Invalid or expired GitHub Token.";
@@ -2072,46 +2093,88 @@
       }
     }
 
-    function pollForEstimate(expectedRequestId, attempt, maxAttempts) {
+    async function resumeOrCheckEstimate() {
+      const reqId = activeExpectedRequestId || localStorage.getItem("pending_estimate_request_id");
       const btn = document.getElementById("runAiEstimateBtn");
       const statusEl = document.getElementById("aiEstimateStatus");
 
-      if (attempt > maxAttempts) {
-        statusEl.textContent = "Timed out waiting (~5 min). Please check the GitHub Actions tab or try generating again.";
+      statusEl.textContent = "🔍 Checking for updated estimate now...";
+      const found = await loadLatestEstimate(reqId, false);
+      if (found) {
+        stopActivePolling();
         btn.disabled = false;
         btn.textContent = "✨ Generate AI Estimate";
+        document.getElementById("checkEstimateNowBtn").style.display = "none";
+      } else if (reqId) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Waiting...";
+        pollForEstimate(reqId, 1, 90);
+      } else {
+        await loadLatestEstimate(null, true);
+      }
+    }
+
+    function pollForEstimate(expectedRequestId, attempt, maxAttempts) {
+      stopActivePolling();
+      const btn = document.getElementById("runAiEstimateBtn");
+      const checkBtn = document.getElementById("checkEstimateNowBtn");
+      const statusEl = document.getElementById("aiEstimateStatus");
+
+      if (attempt > maxAttempts) {
+        statusEl.textContent = "Still waiting after ~15 min. Click 'Keep Waiting / Check Now' to continue polling, or 'Load Latest' to pull the current file.";
+        btn.disabled = false;
+        btn.textContent = "✨ Generate AI Estimate";
+        checkBtn.style.display = "inline-block";
         return;
       }
 
       const elapsedSec = attempt * 10;
       const mins = Math.floor(elapsedSec / 60);
       const secs = elapsedSec % 60;
-      statusEl.textContent = `⏳ Generating AI estimate... (${mins}m ${secs}s elapsed · usually takes ~3 min, auto-loading when ready)`;
+      statusEl.textContent = `⏳ Waiting for GitHub Actions... (${mins}m ${secs}s elapsed · auto-checking up to 15 min)`;
+      checkBtn.style.display = "inline-block";
 
-      setTimeout(async () => {
-        const found = await loadLatestEstimate(expectedRequestId);
+      activePollTimer = setTimeout(async () => {
+        const found = await loadLatestEstimate(expectedRequestId, false);
         if (found) {
+          stopActivePolling();
+          localStorage.removeItem("pending_estimate_request_id");
           btn.disabled = false;
           btn.textContent = "✨ Generate AI Estimate";
+          checkBtn.style.display = "none";
         } else {
           pollForEstimate(expectedRequestId, attempt + 1, maxAttempts);
         }
       }, 10000);
     }
 
-    async function loadLatestEstimate(expectedRequestId) {
+    async function loadLatestEstimate(expectedRequestId, allowAny = false) {
       const statusEl = document.getElementById("aiEstimateStatus");
-      try {
-        const res = await fetch(`latest_estimate.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return false;
-        const data = await res.json();
-        if (data.requestId !== expectedRequestId) return false;
-        renderAiEstimate(data);
-        statusEl.textContent = `✅ Estimate ready (generated: ${formatLastUpdated(data.generatedAt)})`;
-        return true;
-      } catch (e) {
-        return false;
+      const cacheBust = Date.now();
+      const sources = [
+        `https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/latest_estimate.json?t=${cacheBust}`,
+        `latest_estimate.json?t=${cacheBust}`
+      ];
+
+      for (const url of sources) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (!allowAny && expectedRequestId && data.requestId !== expectedRequestId) continue;
+
+          renderAiEstimate(data);
+          statusEl.textContent = `✅ Estimate loaded (generated: ${formatLastUpdated(data.generatedAt)})`;
+          return true;
+        } catch (e) {
+          // Try next source
+        }
       }
+
+      if (allowAny) {
+        statusEl.textContent = "⚠️ Could not find latest_estimate.json yet.";
+      }
+      return false;
     }
 
     function renderAiEstimate(data) {
