@@ -154,13 +154,22 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0 0 0.75rem;
+    }
+
     .section-title {
       font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--ocean-blue);
       font-weight: 700;
-      margin: 0 0 0.9rem;
+      margin: 0;
     }
 
     /* Preset pills + Tooltips */
@@ -775,11 +784,11 @@
         <div class="card-input">
           <label>Time Travel / Fail-safe / Retention</label>
           <select id="retentionSelect" onchange="recalcPlatform()">
-            <option value="1.05">Minimal (1–7 days, +5% storage)</option>
-            <option value="1.2" selected>Standard (30 days + Fail-safe, +20%)</option>
-            <option value="1.45">High / Compliance (90+ days, +45%)</option>
+            <option value="1.05">Minimal (1–7 days history, +5% extra storage)</option>
+            <option value="1.2" selected>Standard (30 days history + Fail-safe, +20% extra storage)</option>
+            <option value="1.45">High / Compliance (90+ days history, +45% extra storage)</option>
           </select>
-          <div class="q-hint">Data recovery, snapshot, and archiving policy.</div>
+          <div class="q-hint">Extra storage reserved for historical snapshots and recovery backups.</div>
         </div>
 
         <div class="card-input">
@@ -827,7 +836,10 @@
         </div>
       </div>
 
-      <div class="section-title">Estimated Monthly Cost (with Min–Max Complexity Range)</div>
+      <div class="section-header-row">
+        <div class="section-title">Estimated Monthly Cost (with Min–Max Complexity Range)</div>
+        <button class="btn-outline" onclick="exportPlatformCSV()">⤓ Export CSV</button>
+      </div>
       <div class="legend">
         <span><span class="dot" style="background: var(--beye-blue);"></span>Compute</span>
         <span><span class="dot" style="background: var(--sky-blue);"></span>Storage (incl. Medallion & Retention)</span>
@@ -850,6 +862,19 @@
           <button class="preset-btn has-tooltip" data-ing-preset="large"
             data-tooltip="Enterprise ingestion profile: 26+ connectors, 151M+ active rows/month, near real-time / streaming CDC, high complexity."
             onclick="applyIngestionPreset('large')">Enterprise <span class="info-dot">i</span></button>
+        </div>
+
+        <div class="scenario-bar">
+          <strong style="font-size:0.84rem; color: var(--midnight-blue);">Ready Scenarios:</strong>
+          <select id="ingScenarioSelect" onchange="applyIngestionScenario(this.value)">
+            <option value="">-- Load an ingestion scenario --</option>
+            <option value="ing_startup">Small: Startup ETL (4 sources · 10M rows · Daily)</option>
+            <option value="ing_dept">Small: Dept. SaaS Sync (6 sources · 20M rows · Hourly)</option>
+            <option value="ing_mid_bi">Medium: Mid-Market BI Sync (12 sources · 50M rows · Hourly)</option>
+            <option value="ing_mid_ecom">Medium: E-Commerce Near RT (18 sources · 120M rows · 5–15 min)</option>
+            <option value="ing_ent_multi">Enterprise: Multi-Source Hub (35 sources · 250M rows · Near RT)</option>
+            <option value="ing_ent_cdc">Enterprise: High-Volume CDC (60 sources · 600M rows · Streaming)</option>
+          </select>
         </div>
       </div>
 
@@ -895,7 +920,10 @@
         </div>
       </div>
 
-      <div class="section-title">Ingestion Tools Comparison (Estimated Monthly Range)</div>
+      <div class="section-header-row">
+        <div class="section-title">Ingestion Tools Comparison (Estimated Monthly Range)</div>
+        <button class="btn-outline" onclick="exportIngestionCSV()">⤓ Export CSV</button>
+      </div>
       <div class="results-grid" id="ingestionResults"></div>
     </section>
 
@@ -987,9 +1015,39 @@
       ent_ai: { rawTb: 120, medallion: "2.5", env: "3", retention: "1.45", freq: "1.9", hours: 20, devs: 20, users: 200, size: "large", workload: "ai_ml", commitment: "reserved" }
     };
 
+    const READY_INGESTION_SCENARIOS = {
+      ing_startup: { sources: 4, rows: 10, sync: "0.85", complexity: "0.9" },
+      ing_dept: { sources: 6, rows: 20, sync: "1.0", complexity: "1.0" },
+      ing_mid_bi: { sources: 12, rows: 50, sync: "1.0", complexity: "1.0" },
+      ing_mid_ecom: { sources: 18, rows: 120, sync: "1.35", complexity: "1.0" },
+      ing_ent_multi: { sources: 35, rows: 250, sync: "1.35", complexity: "1.25" },
+      ing_ent_cdc: { sources: 60, rows: 600, sync: "1.75", complexity: "1.25" }
+    };
+
     const CUSTOM_OPTION_VALUE = "__OTHER__";
 
     const DISCOVERY_QUESTIONS = [
+      // Essential - Main Challenges (All Scopes)
+      {
+        id: "c0",
+        level: "essential",
+        scopes: ["data", "bi", "ai"],
+        multiSelect: true,
+        text: "What are your main challenges today?",
+        costNote: "Helps prioritize architecture, optimization, automation, and AI scope when estimating implementation MDs.",
+        options: [
+          "Slow reports",
+          "Data in many systems",
+          "Manual work / spreadsheets",
+          "Growing data volumes",
+          "Security & compliance",
+          "Poor data quality",
+          "New reports take too long to build",
+          "High maintenance effort",
+          "No AI capabilities yet"
+        ],
+        placeholder: "Describe any other key challenges..."
+      },
       // Essential - Data Platform
       {
         id: "d1",
@@ -1004,6 +1062,23 @@
           "30+ enterprise sources (mixed batch & streaming)"
         ],
         placeholder: "e.g. 12 total — SAP ERP, Salesforce CRM, PostgreSQL, 3 REST APIs, Excel/CSV files"
+      },
+      {
+        id: "d9",
+        level: "essential",
+        scopes: ["data"],
+        multiSelect: true,
+        text: "Which ingestion tool(s) do you prefer or already use?",
+        costNote: "Impacts monthly connector/MAR or compute costs and determines whether setup is low-code (faster MDs) or custom engineering.",
+        options: [
+          "Azure Data Factory",
+          "Snowflake Openflow",
+          "Fivetran",
+          "Airbyte (Cloud / Self-Hosted)",
+          "Custom (Python / Spark / dlt)",
+          "Not sure yet (need recommendation)"
+        ],
+        placeholder: "e.g. Talend, Matillion, Informatica, AWS Glue..."
       },
       {
         id: "d2",
@@ -1128,7 +1203,7 @@
         level: "extended",
         scopes: ["data"],
         text: "What are your Time Travel, backup, and data retention policies?",
-        costNote: "Adds storage overhead multiplier (+5% Minimal, +20% Standard 30-day, +45% Compliance 90+ day).",
+        costNote: "Adds extra storage overhead for historical snapshots and backups (+5% Minimal, +20% Standard 30-day, +45% Compliance 90+ day).",
         options: [
           "Minimal (1–7 days Time Travel)",
           "Standard (30 days Time Travel + 1 year archive)",
@@ -1241,15 +1316,15 @@
         id: "a4",
         level: "deep",
         scopes: ["ai"],
-        text: "Must models run inside your isolated tenant/VPC, and what is the evaluation & guardrails strategy?",
-        costNote: "Private VPC deployments and automated evals/guardrails add security/MLOps MDs and dedicated throughput hosting costs.",
+        text: "Where can AI models run, and what safety controls do you need?",
+        costNote: "Keeping AI strictly inside your private cloud network and adding automated safety/accuracy testing increases security/MLOps MDs and hosting costs.",
         options: [
-          "Private tenant/VPC required + automated guardrails & evals",
-          "Private tenant/VPC required + manual/basic testing",
-          "Managed public API endpoints acceptable with DPA",
+          "Public cloud AI APIs are OK (with privacy agreement)",
+          "Private cloud only (data must stay inside our own tenant)",
+          "Private cloud + automated accuracy testing & content filtering",
           "Not decided yet"
         ],
-        placeholder: "e.g. Must stay in private Azure OpenAI tenant with content filtering"
+        placeholder: "e.g. Must stay inside our private Azure OpenAI tenant with content filtering"
       }
     ];
 
@@ -1257,6 +1332,10 @@
     const discoverySelections = {};
     const discoveryCustomTexts = {};
     const discoveryAnswers = {};
+
+    // Latest calculated results for CSV exports
+    let lastPlatformExport = null;
+    let lastIngestionExport = null;
 
     function updateSliderFill() {
       document.querySelectorAll('input[type="range"]').forEach(slider => {
@@ -1307,6 +1386,17 @@
       document.getElementById("ingRowsInput").value = p.rows;
       document.getElementById("ingSyncSelect").value = p.sync;
       document.getElementById("ingComplexitySelect").value = p.complexity;
+      document.getElementById("ingScenarioSelect").value = "";
+      recalcIngestion();
+    }
+
+    function applyIngestionScenario(scenarioId) {
+      const s = READY_INGESTION_SCENARIOS[scenarioId];
+      if (!scenarioId || !s) return;
+      document.getElementById("ingSourcesInput").value = s.sources;
+      document.getElementById("ingRowsInput").value = s.rows;
+      document.getElementById("ingSyncSelect").value = s.sync;
+      document.getElementById("ingComplexitySelect").value = s.complexity;
       recalcIngestion();
     }
 
@@ -1488,6 +1578,20 @@
         return { key, name: vendor.name, sku: tier.sku, compute, storage, userCost, total, minEst, maxEst };
       });
 
+      lastPlatformExport = {
+        profile: `${profile.label} (${profile.score}/${profile.maxScore})`,
+        rawTb,
+        effectiveTb: Number(effectiveTb.toFixed(1)),
+        environments: envCount,
+        hrsPerDay,
+        devs,
+        users,
+        sizeId,
+        workloadId,
+        commitmentId,
+        results
+      };
+
       const minTotal = Math.min(...results.map(r => r.total));
 
       document.getElementById("platformResults").innerHTML = results.map(r => {
@@ -1524,7 +1628,9 @@
       const sources = Number(document.getElementById("ingSourcesInput").value);
       const rowsM = Number(document.getElementById("ingRowsInput").value);
       const syncMult = Number(document.getElementById("ingSyncSelect").value);
+      const syncLabel = document.getElementById("ingSyncSelect").selectedOptions[0].text;
       const compMult = Number(document.getElementById("ingComplexitySelect").value);
+      const compLabel = document.getElementById("ingComplexitySelect").selectedOptions[0].text;
       const sym = CONFIG.meta.currencySymbol;
 
       document.getElementById("ingSourcesOut").textContent = sources;
@@ -1545,6 +1651,15 @@
         };
       });
 
+      lastIngestionExport = {
+        profile: `${ingProfile.label} (${ingProfile.score}/${ingProfile.maxScore})`,
+        sources,
+        rowsM,
+        syncLabel,
+        compLabel,
+        results
+      };
+
       const minTotal = Math.min(...results.map(r => r.total));
 
       document.getElementById("ingestionResults").innerHTML = results.map(r => `
@@ -1561,6 +1676,66 @@
       `).join("");
 
       updateSliderFill();
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = rows.map(r =>
+        r.map(val => `"${String(val ?? "").replace(/"/g, '""')}"`).join(",")
+      ).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportPlatformCSV() {
+      if (!lastPlatformExport) return;
+      const d = lastPlatformExport;
+      const rows = [
+        ["B-EYE Data Platform Running Cost Export"],
+        ["Exported At", new Date().toISOString()],
+        ["Detected Profile", d.profile],
+        ["Raw Data (TB)", d.rawTb],
+        ["Effective Storage (TB)", d.effectiveTb],
+        ["Environments", d.environments],
+        ["Active Compute (hrs/day)", d.hrsPerDay],
+        ["Developers", d.devs],
+        ["Active Business Users", d.users],
+        ["Compute Tier", d.sizeId],
+        ["Workload Focus", d.workloadId],
+        ["Purchasing Model", d.commitmentId],
+        [],
+        ["Vendor", "SKU", "Compute ($/mo)", "Storage ($/mo)", "Users ($/mo)", "Total ($/mo)", "Min ($/mo)", "Max ($/mo)"]
+      ];
+      d.results.forEach(r => {
+        rows.push([r.name, r.sku, r.compute, r.storage, r.userCost, r.total, r.minEst, r.maxEst]);
+      });
+      downloadCSV(`beye-platform-estimate-${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    }
+
+    function exportIngestionCSV() {
+      if (!lastIngestionExport) return;
+      const d = lastIngestionExport;
+      const rows = [
+        ["B-EYE Data Ingestion Cost Export"],
+        ["Exported At", new Date().toISOString()],
+        ["Detected Profile", d.profile],
+        ["Data Sources / Connectors", d.sources],
+        ["Active Rows / Month (M)", d.rowsM],
+        ["Sync Frequency", d.syncLabel],
+        ["Transformation Complexity", d.compLabel],
+        [],
+        ["Tool", "Pricing Model", "Total ($/mo)", "Min ($/mo)", "Max ($/mo)", "Notes"]
+      ];
+      d.results.forEach(r => {
+        rows.push([r.name, r.model, r.total, r.minEst, r.maxEst, r.maintenanceNote]);
+      });
+      downloadCSV(`beye-ingestion-estimate-${new Date().toISOString().slice(0, 10)}.csv`, rows);
     }
 
     function escapeAttr(str) {
