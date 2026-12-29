@@ -1,108 +1,119 @@
 {
-  "requestId": "est_1797951726135",
-  "generatedAt": "2026-12-22T15:02:44.800736Z",
-  "summary": "This project covers data platform implementation using Azure Data Factory and Power BI semantic modeling to resolve slow report performance for 5-25 active users. The scope includes a full Medallion architecture (Bronze, Silver, Gold), integration of 1-5 sources under 1 TB, and departmental Row-Level Security across 3 environments.",
+  "requestId": "est_1798531037017",
+  "generatedAt": "2026-12-29T07:57:40.015767Z",
+  "summary": "This extended project estimate covers the implementation of a modern data platform and BI layer for 35 active users, based on a platform context of 10 TB of raw data and 3 environments (DEV, QA, PROD). Because specific answers were largely omitted in the discovery form, standard enterprise assumptions have been applied, resulting in a Medium confidence estimate.",
   "estimateRange": {
-    "minMDs": 22,
-    "expectedMDs": 31,
-    "maxMDs": 42,
-    "confidence": "High",
-    "rationale": "Clear requirements for sources, volume (<1 TB), and tool stack (Azure/Power BI). Effort is driven primarily by building a full Medallion architecture with daily batch loads, a semantic model, RLS configuration, and optimization to address slow report performance."
+    "minMDs": 25,
+    "expectedMDs": 38,
+    "maxMDs": 52,
+    "confidence": "Low",
+    "rationale": "The estimate is based on the platform context (10 TB, 35 users, 3 environments) and assumes a standard mix of 4-6 data sources, daily batch ingestion, a full Medallion architecture, and standard Power BI semantic models and dashboards. The lack of specific answers increases the variance."
   },
   "effortBreakdown": [
     {
       "phase": "Discovery, Architecture & Setup",
       "activities": [
-        "Requirements finalization and source system profiling",
-        "Target Azure cloud environment and workspace provisioning",
-        "CI/CD pipeline and GitOps repository setup"
+        "Requirements finalization and backlog grooming",
+        "Target architecture blueprint design",
+        "Infrastructure and 3-environment provisioning (DEV, QA, PROD)"
       ],
       "roles": [
         "Solution Architect",
-        "Data Engineer"
+        "DevOps Engineer"
       ],
       "minMDs": 5,
       "expectedMDs": 8,
-      "maxMDs": 11
+      "maxMDs": 12
     },
     {
-      "phase": "Data Platform & Ingestion (Data Scope)",
+      "phase": "Data Platform & Ingestion",
       "activities": [
-        "Ingestion pipelines for 1-5 SQL/Excel sources using Azure Data Factory",
-        "Full Medallion architecture implementation (Bronze, Silver, Gold layers)",
-        "Daily batch orchestration and error handling setup"
+        "Ingestion pipeline setup for ~5 standard sources",
+        "Medallion architecture implementation (Bronze, Silver, Gold layers)",
+        "CI/CD and GitOps pipeline configuration across environments"
       ],
       "roles": [
-        "Data Engineer"
+        "Data Engineer",
+        "Data Architect"
       ],
-      "minMDs": 9,
-      "expectedMDs": 12,
-      "maxMDs": 16
+      "minMDs": 10,
+      "expectedMDs": 15,
+      "maxMDs": 20
     },
     {
-      "phase": "BI & Analytics (BI Scope)",
+      "phase": "BI & Analytics",
       "activities": [
-        "Centralized Power BI semantic model design and optimization",
-        "Development of 1-3 standard KPI dashboards",
-        "Row-Level Security (RLS) implementation by department/region"
+        "Core enterprise semantic model development",
+        "Design and deployment of ~10-15 standard/complex dashboards",
+        "Row-Level Security (RLS) configuration"
       ],
       "roles": [
         "BI Developer",
-        "Data Architect"
+        "Data Analyst"
       ],
-      "minMDs": 5,
-      "expectedMDs": 8,
-      "maxMDs": 11
+      "minMDs": 7,
+      "expectedMDs": 10,
+      "maxMDs": 14
     },
     {
       "phase": "Testing, UAT, Documentation & Handover",
       "activities": [
-        "End-to-end integration and UAT testing with business users",
-        "Performance tuning to resolve slow report challenges",
-        "Technical handover, documentation, and team enablement"
+        "User Acceptance Testing (UAT) support and bug fixing",
+        "Technical documentation and operational runbooks",
+        "Knowledge transfer sessions and administrator handover"
       ],
       "roles": [
         "Solution Architect",
-        "QA Engineer",
-        "Data Engineer"
+        "Data Engineer",
+        "BI Developer"
       ],
       "minMDs": 3,
-      "expectedMDs": 3,
-      "maxMDs": 4
+      "expectedMDs": 5,
+      "maxMDs": 6
     }
   ],
   "recommendedArchitecture": {
     "cloudPlatform": "Azure",
-    "corePlatform": "Azure Synapse Analytics / Azure Data Lake Storage Gen2",
-    "ingestion": "Azure Data Factory",
-    "biLayer": "Power BI Premium / Pro with Shared Semantic Models",
+    "corePlatform": "Microsoft Fabric",
+    "onPremiseOrSaaS": "Azure Data Factory / Native Connectors",
+    "ingestion": "Microsoft Fabric Pipelines / Copy Activity",
+    "biLayer": "Power BI Service",
     "aiLayer": "N/A",
-    "rationale": "Azure provides native, seamless integration between Azure Data Factory, ADLS Gen2 storage, and Power BI. This stack matches the client's preference for Azure Data Factory and Power BI, ensuring scalable data processing and optimal query performance to resolve slow reports."
+    "rationale": "Given the 10 TB scale, 35 users, and requirement for 3 environments with an ETL workload focus, Microsoft Fabric provides an integrated analytics platform that unifies data engineering, data warehousing, and Power BI under a single SaaS architecture."
   },
   "assumptions": [
-    "Client will provide timely access, credentials, and documentation for the 1-5 source systems (SQL DBs, Excel/CSV files).",
-    "Data transformation logic (business rules) will be provided or collaboratively defined during the discovery phase.",
-    "Power BI licenses (Pro or Premium Per User) are already procured by the client.",
-    "Although platform context mentioned 3 environments, answers noted 1 environment (PROD only); estimate assumes a standard DEV/PROD approach using Azure resource groups."
+    "The data landscape consists of approximately 4 to 6 standard data sources (e.g., SQL databases, SaaS APIs, files).",
+    "Data refresh frequency is primarily daily batch processing rather than real-time streaming.",
+    "A full Medallion architecture (Bronze, Silver, Gold) is required across DEV, QA, and PROD environments.",
+    "Standard internal Row-Level Security (RLS) is required for the BI layer.",
+    "The client will provide timely access to source systems, subject matter experts, and necessary cloud environment permissions."
   ],
   "risksAndDependencies": [
     {
       "severity": "Medium",
-      "item": "Source data quality issues leading to delays in Silver/Gold layer transformations.",
-      "mitigation": "Include data profiling early in the discovery phase and implement robust data validation in ingestion pipelines."
+      "item": "Unspecified source systems and data quality issues could increase ingestion and transformation effort.",
+      "mitigation": "Conduct an early technical source assessment and data profiling workshop during the discovery phase."
+    },
+    {
+      "severity": "Medium",
+      "item": "Delays in business stakeholder availability for UAT and requirements sign-off.",
+      "mitigation": "Establish a clear project cadence with dedicated time commitments from key business users."
     },
     {
       "severity": "Low",
-      "item": "Network connectivity latency or firewall restrictions accessing on-premises or cloud SQL databases.",
-      "mitigation": "Set up Self-Hosted Integration Runtime (SHIR) or secure private endpoints early in the setup phase."
+      "item": "Complexities in setting up multi-environment CI/CD deployments.",
+      "mitigation": "Utilize built-in workspace deployment pipelines in Microsoft Fabric to streamline environment promotion."
     }
   ],
   "missingInformation": [
-    "What specific metrics and calculations are currently failing or causing performance bottlenecks in the existing reports?",
-    "Are there specific compliance or data residency regulations that need to be enforced for the stored data?"
+    "What are your specific data sources (e.g., SAP, Salesforce, custom PostgreSQL) and how many are there?",
+    "What are your main business and technical challenges (e.g., data silos, slow reports, scaling issues)?",
+    "Do you have specific regulatory, data residency, or compliance requirements (e.g., GDPR, HIPAA)?",
+    "What is your preferred BI tool and expected report complexity/count?"
   ],
   "implementationRecommendations": [
-    "Prioritize data model tuning and DAX optimization in Power BI alongside the Gold layer semantic model to directly address the 'slow reports' challenge.",
-    "Implement incremental refresh in Power BI if dataset sizes are expected to grow rapidly toward the upper limit of the annual growth forecast."
+    "Start with an MVP scope focusing on high-value data sources and critical dashboards to demonstrate early ROI.",
+    "Adopt infrastructure-as-code and automated deployment pipelines early to support the 3 defined environments efficiently.",
+    "Define clear naming conventions and data governance standards during the Bronze-to-Silver transformation phase."
   ]
 }
